@@ -1,0 +1,124 @@
+{
+  "timestamp": "2026-11-28T18:03:16.504Z",
+  "flagsmithApiUrl": "http://localhost:8000",
+  "throwawayFeature": "zz_skillverify_1795888978265",
+  "throwawayEnvironment": "zz-skillverify-1795888978265",
+  "allPassed": true,
+  "stepCount": 19,
+  "steps": [
+    {
+      "step": "1_env_create",
+      "command": "flagsmith environment create zz-skillverify-1795888978265 --json --jq '{id,name,api_key}'",
+      "exit": 0,
+      "status": "PASS"
+    },
+    {
+      "step": "2_warehouse_check",
+      "command": "sh scripts/exp_compact.sh warehouse <ENV_KEY>",
+      "exit": 0,
+      "status": "PASS"
+    },
+    {
+      "step": "3_warehouse_connect",
+      "command": "printf '{\"warehouse_type\":\"postgres\",\"config\":{\"source\":\"flagsmith_database\"}}\\n' | flagsmith api \"api/v1/environments/<ENV_KEY>/warehouse-connections/\" -X POST --input - --jq '{id,status,warehouse_type}'",
+      "exit": 0,
+      "status": "PASS"
+    },
+    {
+      "step": "4_features_check",
+      "command": "sh scripts/exp_compact.sh features",
+      "exit": 0,
+      "status": "PASS"
+    },
+    {
+      "step": "5_metrics_check",
+      "command": "sh scripts/exp_compact.sh metrics <ENV_KEY>",
+      "exit": 0,
+      "status": "PASS"
+    },
+    {
+      "step": "6_feature_create",
+      "command": "flagsmith feature create zz_skillverify_1795888978265 --value control --enabled --description \"Skill verify lifecycle test\" --json --jq '{id,name,type}'",
+      "exit": 0,
+      "status": "PASS"
+    },
+    {
+      "step": "7_variant_add",
+      "command": "flagsmith feature variant add zz_skillverify_1795888978265 --value treatment --key treatment --weight 0 --json --jq '{id,key,value}'",
+      "exit": 0,
+      "status": "PASS"
+    },
+    {
+      "step": "8_feature_get",
+      "command": "flagsmith feature get zz_skillverify_1795888978265 --json --jq '{id,name,type,variants:(.variants|map({id,key,value}))}'",
+      "exit": 0,
+      "status": "PASS"
+    },
+    {
+      "step": "9_goal_metric_create",
+      "command": "printf '{\"name\":\"<GOAL_NAME>\",\"description\":\"Goal\",\"aggregation\":\"occurrence\",\"direction\":\"up\",\"definition\":{\"version\":1,\"event\":\"<GOAL_EVENT>\"}}\\n' | flagsmith api \"api/v1/environments/<ENV_KEY>/experiment-metrics/\" -X POST --input - --jq '{id,name,event:.definition.event}'",
+      "exit": 0,
+      "status": "PASS"
+    },
+    {
+      "step": "10_guardrail_metric_create",
+      "command": "printf '{\"name\":\"<GUARD_NAME>\",\"description\":\"Guardrail\",\"aggregation\":\"occurrence\",\"direction\":\"down\",\"definition\":{\"version\":1,\"event\":\"<GUARD_EVENT>\"}}\\n' | flagsmith api \"api/v1/environments/<ENV_KEY>/experiment-metrics/\" -X POST --input - --jq '{id,name,event:.definition.event}'",
+      "exit": 0,
+      "status": "PASS"
+    },
+    {
+      "step": "11_experiment_create",
+      "command": "printf '<EXP_PAYLOAD>' | flagsmith api \"api/v1/environments/<ENV_KEY>/experiments/\" -X POST --input - --jq '{id,name,status}'",
+      "exit": 0,
+      "status": "PASS"
+    },
+    {
+      "step": "12_experiment_start",
+      "command": "flagsmith api \"api/v1/environments/<ENV_KEY>/experiments/<EXP_ID>/start/\" -X POST --jq '{id,status,started_at}'",
+      "exit": 0,
+      "status": "PASS"
+    },
+    {
+      "step": "13_complete_control",
+      "command": "printf '{\"rollout_decision\":\"control\"}\\n' | flagsmith api \"api/v1/environments/<ENV_KEY>/experiments/<EXP_ID>/complete/\" -X POST --input - --jq '{id,status,rollout_decision}'",
+      "exit": 0,
+      "status": "PASS"
+    },
+    {
+      "step": "14_evaluate_check",
+      "command": "sh scripts/exp_compact.sh verify zz_skillverify_1795888978265 verify_post_rollout",
+      "exit": 0,
+      "status": "PASS"
+    },
+    {
+      "step": "15_flag_disable",
+      "command": "flagsmith flag disable zz_skillverify_1795888978265 --environment <ENV_KEY> --yes",
+      "exit": 0,
+      "status": "PASS"
+    },
+    {
+      "step": "15b_verify_disabled",
+      "command": "sh scripts/exp_compact.sh verify zz_skillverify_1795888978265 verify_post_disable",
+      "exit": 0,
+      "status": "PASS"
+    },
+    {
+      "step": "16_feature_archive",
+      "command": "flagsmith feature update zz_skillverify_1795888978265 --archive --json --jq '{id,name}'",
+      "exit": 0,
+      "status": "PASS"
+    },
+    {
+      "step": "17a_cleanup_feature",
+      "command": "flagsmith feature delete zz_skillverify_1795888978265 --yes",
+      "exit": 0,
+      "status": "PASS"
+    },
+    {
+      "step": "17b_cleanup_env",
+      "command": "flagsmith environment delete <ENV_KEY> --yes",
+      "exit": 0,
+      "status": "PASS"
+    }
+  ]
+}
