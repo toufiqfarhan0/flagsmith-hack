@@ -1,14 +1,14 @@
 {
-  "timestamp": "2026-11-28T18:03:16.504Z",
+  "timestamp": "2026-11-28T21:15:28.131Z",
   "flagsmithApiUrl": "http://localhost:8000",
-  "throwawayFeature": "zz_skillverify_1795888978265",
-  "throwawayEnvironment": "zz-skillverify-1795888978265",
+  "throwawayFeature": "zz_skillverify_1795900520777",
+  "throwawayEnvironment": "zz-skillverify-1795900520777",
   "allPassed": true,
   "stepCount": 19,
   "steps": [
     {
       "step": "1_env_create",
-      "command": "flagsmith environment create zz-skillverify-1795888978265 --json --jq '{id,name,api_key}'",
+      "command": "flagsmith environment create zz-skillverify-1795900520777 --json --jq '{id,name,api_key}'",
       "exit": 0,
       "status": "PASS"
     },
@@ -38,19 +38,19 @@
     },
     {
       "step": "6_feature_create",
-      "command": "flagsmith feature create zz_skillverify_1795888978265 --value control --enabled --description \"Skill verify lifecycle test\" --json --jq '{id,name,type}'",
+      "command": "flagsmith feature create zz_skillverify_1795900520777 --value control --enabled --description \"Skill verify lifecycle test\" --json --jq '{id,name,type}'",
       "exit": 0,
       "status": "PASS"
     },
     {
       "step": "7_variant_add",
-      "command": "flagsmith feature variant add zz_skillverify_1795888978265 --value treatment --key treatment --weight 0 --json --jq '{id,key,value}'",
+      "command": "flagsmith feature variant add zz_skillverify_1795900520777 --value treatment --key treatment --weight 0 --json --jq '{id,key,value}'",
       "exit": 0,
       "status": "PASS"
     },
     {
       "step": "8_feature_get",
-      "command": "flagsmith feature get zz_skillverify_1795888978265 --json --jq '{id,name,type,variants:(.variants|map({id,key,value}))}'",
+      "command": "flagsmith feature get zz_skillverify_1795900520777 --json --jq '{id,name,type,variants:(.variants|map({id,key,value}))}'",
       "exit": 0,
       "status": "PASS"
     },
@@ -86,31 +86,31 @@
     },
     {
       "step": "14_evaluate_check",
-      "command": "sh scripts/exp_compact.sh verify zz_skillverify_1795888978265 verify_post_rollout",
+      "command": "sh scripts/exp_compact.sh verify zz_skillverify_1795900520777 verify_post_rollout",
       "exit": 0,
       "status": "PASS"
     },
     {
       "step": "15_flag_disable",
-      "command": "flagsmith flag disable zz_skillverify_1795888978265 --environment <ENV_KEY> --yes",
+      "command": "flagsmith flag disable zz_skillverify_1795900520777 --environment <ENV_KEY> --yes",
       "exit": 0,
       "status": "PASS"
     },
     {
       "step": "15b_verify_disabled",
-      "command": "sh scripts/exp_compact.sh verify zz_skillverify_1795888978265 verify_post_disable",
+      "command": "sh scripts/exp_compact.sh verify zz_skillverify_1795900520777 verify_post_disable",
       "exit": 0,
       "status": "PASS"
     },
     {
       "step": "16_feature_archive",
-      "command": "flagsmith feature update zz_skillverify_1795888978265 --archive --json --jq '{id,name}'",
+      "command": "flagsmith feature update zz_skillverify_1795900520777 --archive --json --jq '{id,name}'",
       "exit": 0,
       "status": "PASS"
     },
     {
       "step": "17a_cleanup_feature",
-      "command": "flagsmith feature delete zz_skillverify_1795888978265 --yes",
+      "command": "flagsmith feature delete zz_skillverify_1795900520777 --yes",
       "exit": 0,
       "status": "PASS"
     },

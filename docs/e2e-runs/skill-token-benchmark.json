@@ -1,13 +1,13 @@
 {
-  "timestamp": "2026-11-27T13:01:55.797Z",
+  "timestamp": "2026-11-28T21:15:19.964Z",
   "flagsmithApiUrl": "http://localhost:8000",
   "experimentId": 2,
   "method": "Live Flagsmith v2 CLI execution across full 5-stage experiment workflow (token estimate = ceil(chars / 4))",
-  "totalRawChars": 5867,
-  "totalCompactChars": 1250,
-  "totalRawEstTokens": 1469,
-  "totalCompactEstTokens": 313,
-  "tokenReductionPct": 78.7,
+  "totalRawChars": 5715,
+  "totalCompactChars": 1308,
+  "totalRawEstTokens": 1431,
+  "totalCompactEstTokens": 328,
+  "tokenReductionPct": 77.1,
   "stages": [
     {
       "stage": "1_warehouse_check",
@@ -27,19 +27,19 @@
     },
     {
       "stage": "3_idempotency_metrics",
-      "rawChars": 1874,
-      "compactChars": 252,
-      "rawEstTokens": 469,
-      "compactEstTokens": 63,
-      "reductionPct": 86.6
+      "rawChars": 1576,
+      "compactChars": 188,
+      "rawEstTokens": 394,
+      "compactEstTokens": 47,
+      "reductionPct": 88.1
     },
     {
       "stage": "4_experiment_eval_and_results",
-      "rawChars": 2755,
-      "compactChars": 664,
-      "rawEstTokens": 689,
-      "compactEstTokens": 166,
-      "reductionPct": 75.9
+      "rawChars": 2901,
+      "compactChars": 786,
+      "rawEstTokens": 726,
+      "compactEstTokens": 197,
+      "reductionPct": 72.9
     },
     {
       "stage": "5_post_rollout_verify",
