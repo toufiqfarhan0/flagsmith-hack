@@ -1,0 +1,43 @@
+{
+  "name": "@flagship/exp-client",
+  "version": "1.0.0",
+  "description": "Typed Flagsmith Experimentation API client, schema guards, sample-floor/SRM checks, and sparse-baseline guardrail evaluator",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "keywords": [
+    "flagsmith",
+    "feature-flags",
+    "experimentation",
+    "ab-testing",
+    "bayesian",
+    "guardrails"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/toufiqfarhan0/flagsmith-hack.git",
+    "directory": "packages/flagsmith-exp-client"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "node --import tsx --test test/*.test.ts"
+  },
+  "dependencies": {
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  },
+  "license": "MIT"
+}
