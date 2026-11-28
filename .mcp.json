@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "flagship": {
+      "command": "node",
+      "args": ["./packages/flagship-mcp/dist/index.js"]
+    }
+  }
+}
