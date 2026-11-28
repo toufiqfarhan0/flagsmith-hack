@@ -1,0 +1,108 @@
+{
+  "timestamp": "2026-11-28T16:08:12.477Z",
+  "flagsmithApiUrl": "http://localhost:8000",
+  "experimentId": 2,
+  "tokenizer": "o200k_base",
+  "disclaimer": "o200k_base tokenizer, not Claude's tokenizer; per-run CLI output only; excludes agent reasoning",
+  "skillFiles": {
+    "skillMd": {
+      "lines": 29,
+      "chars": 3209,
+      "estCharsDiv4": 803,
+      "o200kTokens": 809
+    },
+    "provisionMd": {
+      "lines": 37,
+      "chars": 3007,
+      "estCharsDiv4": 752,
+      "o200kTokens": 758
+    }
+  },
+  "cliOutputPayload": {
+    "totalRawChars": 7242,
+    "totalCompactChars": 1483,
+    "charReductionPct": 79.5,
+    "totalRawEstCharsDiv4": 1812,
+    "totalCompactEstCharsDiv4": 372,
+    "totalRawO200kTokens": 2037,
+    "totalCompactO200kTokens": 459,
+    "o200kReductionPct": 77.5
+  },
+  "stages": [
+    {
+      "stage": "1_warehouse_check",
+      "raw": {
+        "chars": 319,
+        "estCharsDiv4": 80,
+        "o200kTokens": 96
+      },
+      "compact": {
+        "chars": 63,
+        "estCharsDiv4": 16,
+        "o200kTokens": 20
+      },
+      "charReductionPct": 80.3,
+      "o200kReductionPct": 79.2
+    },
+    {
+      "stage": "2_idempotency_features",
+      "raw": {
+        "chars": 1114,
+        "estCharsDiv4": 279,
+        "o200kTokens": 310
+      },
+      "compact": {
+        "chars": 326,
+        "estCharsDiv4": 82,
+        "o200kTokens": 88
+      },
+      "charReductionPct": 70.7,
+      "o200kReductionPct": 71.6
+    },
+    {
+      "stage": "3_idempotency_metrics",
+      "raw": {
+        "chars": 2887,
+        "estCharsDiv4": 722,
+        "o200kTokens": 746
+      },
+      "compact": {
+        "chars": 382,
+        "estCharsDiv4": 96,
+        "o200kTokens": 112
+      },
+      "charReductionPct": 86.8,
+      "o200kReductionPct": 85
+    },
+    {
+      "stage": "4_experiment_eval_and_results",
+      "raw": {
+        "chars": 2755,
+        "estCharsDiv4": 689,
+        "o200kTokens": 834
+      },
+      "compact": {
+        "chars": 664,
+        "estCharsDiv4": 166,
+        "o200kTokens": 228
+      },
+      "charReductionPct": 75.9,
+      "o200kReductionPct": 72.7
+    },
+    {
+      "stage": "5_post_rollout_verify",
+      "raw": {
+        "chars": 167,
+        "estCharsDiv4": 42,
+        "o200kTokens": 51
+      },
+      "compact": {
+        "chars": 48,
+        "estCharsDiv4": 12,
+        "o200kTokens": 11
+      },
+      "charReductionPct": 71.3,
+      "o200kReductionPct": 78.4
+    }
+  ]
+}
