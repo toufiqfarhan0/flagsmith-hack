@@ -1,125 +1,125 @@
 {
-  "generatedAt": "2026-11-27T13:01:55.797Z",
+  "generatedAt": "2026-11-28T21:15:19.964Z",
   "latestE2e": {
-    "timestamp": "2026-11-27T13:01:55.797Z",
+    "timestamp": "2026-11-28T21:15:19.964Z",
     "flagsmithApiUrl": "http://localhost:8000",
     "flagsmithVersion": "2.295.2",
     "experimentId": 2,
     "featureName": "checkout_estimator_flow",
     "totalIdentitiesSimulated": 240,
-    "warehouseEventsIngested": 335,
+    "warehouseEventsIngested": 326,
     "totalExposuresMeasured": 240,
     "quarantinedIdentities": 0,
     "srmPValue": null,
     "bayesianVerdict": "ready_to_ship",
-    "winProbability": 0.9986291596518608,
-    "liftPct": 159.2,
+    "winProbability": 0.9983078418439961,
+    "liftPct": 181,
     "credibleInterval95": [
-      55,
-      263.4
+      59.9,
+      302
     ],
     "guardrailClean": true,
     "completedRolloutDecision": "variant",
     "experimentStats": {
-      "controlIdentities": 113,
-      "controlConversions": 23,
-      "controlErrors": 1,
-      "controlRevenueUsd": 2277,
-      "treatmentIdentities": 127,
-      "treatmentConversions": 67,
-      "treatmentErrors": 4,
-      "treatmentRevenueUsd": 9983
+      "controlIdentities": 120,
+      "controlConversions": 21,
+      "controlErrors": 5,
+      "controlRevenueUsd": 2079,
+      "treatmentIdentities": 120,
+      "treatmentConversions": 59,
+      "treatmentErrors": 1,
+      "treatmentRevenueUsd": 8791
     },
     "guardrailProbeExperimentId": 3,
     "guardrailProbeVerdict": "guardrail_tripped",
     "guardrailProbeRollbackDecision": "control",
     "guardrailProbeStats": {
-      "controlIdentities": 124,
+      "controlIdentities": 121,
       "controlConversions": 24,
-      "controlErrors": 5,
+      "controlErrors": 9,
       "treatmentVariantKey": "aggressive_prefetch",
-      "treatmentIdentities": 116,
-      "treatmentConversions": 36,
-      "treatmentErrors": 27,
-      "goalLiftPct": 60.3,
-      "goalWinProbability": 0.9486258807704776,
-      "guardrailLiftPct": 477.2,
-      "guardrailChanceToWin": 0.0397087767279698
+      "treatmentIdentities": 119,
+      "treatmentConversions": 35,
+      "treatmentErrors": 31,
+      "goalLiftPct": 48.3,
+      "goalWinProbability": 0.9193916519767383,
+      "guardrailLiftPct": 250.2,
+      "guardrailChanceToWin": 0.02281002336618787
     },
     "mcpStdioToolsVerified": true,
     "liveUiProxyVerified": true,
-    "cliRawChars": 5867,
-    "cliFilteredChars": 1250,
-    "cliRawEstTokens": 1469,
-    "cliFilteredEstTokens": 313,
-    "cliTokenReductionPct": 78.7,
+    "cliRawChars": 5715,
+    "cliFilteredChars": 1308,
+    "cliRawEstTokens": 1431,
+    "cliFilteredEstTokens": 328,
+    "cliTokenReductionPct": 77.1,
     "cohortDataOrigin": "simulated_deterministic_cohort_injected_effect"
   },
   "summary": {
-    "timestamp": "2026-11-27T13:01:55.797Z",
+    "timestamp": "2026-11-28T21:15:19.964Z",
     "flagsmithApiUrl": "http://localhost:8000",
     "flagsmithVersion": "2.295.2",
     "experimentId": 2,
     "featureName": "checkout_estimator_flow",
     "totalIdentitiesSimulated": 240,
-    "warehouseEventsIngested": 335,
+    "warehouseEventsIngested": 326,
     "totalExposuresMeasured": 240,
     "quarantinedIdentities": 0,
     "srmPValue": null,
     "bayesianVerdict": "ready_to_ship",
-    "winProbability": 0.9986291596518608,
-    "liftPct": 159.2,
+    "winProbability": 0.9983078418439961,
+    "liftPct": 181,
     "credibleInterval95": [
-      55,
-      263.4
+      59.9,
+      302
     ],
     "guardrailClean": true,
     "completedRolloutDecision": "variant",
     "experimentStats": {
-      "controlIdentities": 113,
-      "controlConversions": 23,
-      "controlErrors": 1,
-      "controlRevenueUsd": 2277,
-      "treatmentIdentities": 127,
-      "treatmentConversions": 67,
-      "treatmentErrors": 4,
-      "treatmentRevenueUsd": 9983
+      "controlIdentities": 120,
+      "controlConversions": 21,
+      "controlErrors": 5,
+      "controlRevenueUsd": 2079,
+      "treatmentIdentities": 120,
+      "treatmentConversions": 59,
+      "treatmentErrors": 1,
+      "treatmentRevenueUsd": 8791
     },
     "guardrailProbeExperimentId": 3,
     "guardrailProbeVerdict": "guardrail_tripped",
     "guardrailProbeRollbackDecision": "control",
     "guardrailProbeStats": {
-      "controlIdentities": 124,
+      "controlIdentities": 121,
       "controlConversions": 24,
-      "controlErrors": 5,
+      "controlErrors": 9,
       "treatmentVariantKey": "aggressive_prefetch",
-      "treatmentIdentities": 116,
-      "treatmentConversions": 36,
-      "treatmentErrors": 27,
-      "goalLiftPct": 60.3,
-      "goalWinProbability": 0.9486258807704776,
-      "guardrailLiftPct": 477.2,
-      "guardrailChanceToWin": 0.0397087767279698
+      "treatmentIdentities": 119,
+      "treatmentConversions": 35,
+      "treatmentErrors": 31,
+      "goalLiftPct": 48.3,
+      "goalWinProbability": 0.9193916519767383,
+      "guardrailLiftPct": 250.2,
+      "guardrailChanceToWin": 0.02281002336618787
     },
     "mcpStdioToolsVerified": true,
     "liveUiProxyVerified": true,
-    "cliRawChars": 5867,
-    "cliFilteredChars": 1250,
-    "cliRawEstTokens": 1469,
-    "cliFilteredEstTokens": 313,
-    "cliTokenReductionPct": 78.7,
+    "cliRawChars": 5715,
+    "cliFilteredChars": 1308,
+    "cliRawEstTokens": 1431,
+    "cliFilteredEstTokens": 328,
+    "cliTokenReductionPct": 77.1,
     "cohortDataOrigin": "simulated_deterministic_cohort_injected_effect"
   },
   "benchmark": {
-    "timestamp": "2026-11-27T13:01:55.797Z",
+    "timestamp": "2026-11-28T21:15:19.964Z",
     "flagsmithApiUrl": "http://localhost:8000",
     "experimentId": 2,
     "method": "Live Flagsmith v2 CLI execution across full 5-stage experiment workflow (token estimate = ceil(chars / 4))",
-    "totalRawChars": 5867,
-    "totalCompactChars": 1250,
-    "totalRawEstTokens": 1469,
-    "totalCompactEstTokens": 313,
-    "tokenReductionPct": 78.7,
+    "totalRawChars": 5715,
+    "totalCompactChars": 1308,
+    "totalRawEstTokens": 1431,
+    "totalCompactEstTokens": 328,
+    "tokenReductionPct": 77.1,
     "stages": [
       {
         "stage": "1_warehouse_check",
@@ -139,19 +139,19 @@
       },
       {
         "stage": "3_idempotency_metrics",
-        "rawChars": 1874,
-        "compactChars": 252,
-        "rawEstTokens": 469,
-        "compactEstTokens": 63,
-        "reductionPct": 86.6
+        "rawChars": 1576,
+        "compactChars": 188,
+        "rawEstTokens": 394,
+        "compactEstTokens": 47,
+        "reductionPct": 88.1
       },
       {
         "stage": "4_experiment_eval_and_results",
-        "rawChars": 2755,
-        "compactChars": 664,
-        "rawEstTokens": 689,
-        "compactEstTokens": 166,
-        "reductionPct": 75.9
+        "rawChars": 2901,
+        "compactChars": 786,
+        "rawEstTokens": 726,
+        "compactEstTokens": 197,
+        "reductionPct": 72.9
       },
       {
         "stage": "5_post_rollout_verify",
@@ -164,7 +164,7 @@
     ]
   },
   "measure": {
-    "timestamp": "2026-11-28T16:08:12.477Z",
+    "timestamp": "2026-11-28T21:15:32.268Z",
     "flagsmithApiUrl": "http://localhost:8000",
     "experimentId": 2,
     "tokenizer": "o200k_base",
@@ -184,75 +184,75 @@
       }
     },
     "cliOutputPayload": {
-      "totalRawChars": 7242,
-      "totalCompactChars": 1483,
-      "charReductionPct": 79.5,
-      "totalRawEstCharsDiv4": 1812,
-      "totalCompactEstCharsDiv4": 372,
-      "totalRawO200kTokens": 2037,
-      "totalCompactO200kTokens": 459,
-      "o200kReductionPct": 77.5
+      "totalRawChars": 5715,
+      "totalCompactChars": 1308,
+      "charReductionPct": 77.1,
+      "totalRawEstCharsDiv4": 1431,
+      "totalCompactEstCharsDiv4": 328,
+      "totalRawO200kTokens": 1658,
+      "totalCompactO200kTokens": 421,
+      "o200kReductionPct": 74.6
     },
     "stages": [
       {
         "stage": "1_warehouse_check",
         "raw": {
-          "chars": 319,
+          "chars": 318,
           "estCharsDiv4": 80,
-          "o200kTokens": 96
+          "o200kTokens": 95
         },
         "compact": {
-          "chars": 63,
+          "chars": 62,
           "estCharsDiv4": 16,
-          "o200kTokens": 20
+          "o200kTokens": 19
         },
-        "charReductionPct": 80.3,
-        "o200kReductionPct": 79.2
+        "charReductionPct": 80.5,
+        "o200kReductionPct": 80
       },
       {
         "stage": "2_idempotency_features",
         "raw": {
-          "chars": 1114,
-          "estCharsDiv4": 279,
-          "o200kTokens": 310
+          "chars": 753,
+          "estCharsDiv4": 189,
+          "o200kTokens": 207
         },
         "compact": {
-          "chars": 326,
-          "estCharsDiv4": 82,
-          "o200kTokens": 88
+          "chars": 224,
+          "estCharsDiv4": 56,
+          "o200kTokens": 58
         },
-        "charReductionPct": 70.7,
-        "o200kReductionPct": 71.6
+        "charReductionPct": 70.3,
+        "o200kReductionPct": 72
       },
       {
         "stage": "3_idempotency_metrics",
         "raw": {
-          "chars": 2887,
-          "estCharsDiv4": 722,
-          "o200kTokens": 746
+          "chars": 1576,
+          "estCharsDiv4": 394,
+          "o200kTokens": 408
         },
         "compact": {
-          "chars": 382,
-          "estCharsDiv4": 96,
-          "o200kTokens": 112
+          "chars": 188,
+          "estCharsDiv4": 47,
+          "o200kTokens": 55
         },
-        "charReductionPct": 86.8,
-        "o200kReductionPct": 85
+        "charReductionPct": 88.1,
+        "o200kReductionPct": 86.5
       },
       {
         "stage": "4_experiment_eval_and_results",
         "raw": {
-          "chars": 2755,
-          "estCharsDiv4": 689,
-          "o200kTokens": 834
+          "chars": 2901,
+          "estCharsDiv4": 726,
+          "o200kTokens": 897
         },
         "compact": {
-          "chars": 664,
-          "estCharsDiv4": 166,
-          "o200kTokens": 228
+          "chars": 786,
+          "estCharsDiv4": 197,
+          "o200kTokens": 278
         },
-        "charReductionPct": 75.9,
-        "o200kReductionPct": 72.7
+        "charReductionPct": 72.9,
+        "o200kReductionPct": 69
       },
       {
         "stage": "5_post_rollout_verify",
@@ -285,7 +285,7 @@
       "connections": [
         {
           "status": "connected",
-          "total_events_received": 335
+          "total_events_received": 326
         }
       ]
     },
@@ -319,7 +319,7 @@
         "kind": "complete_experiment",
         "status": "executed",
         "summary": "Complete experiment #3 (\"Guardrail Regression Probe\") with decision \"control\"",
-        "createdAt": "2026-11-27T13:01:55.797Z",
+        "createdAt": "2026-11-28T21:15:19.964Z",
         "decidedBy": "human-operator",
         "payload": {
           "kind": "complete_experiment",
@@ -328,7 +328,7 @@
           "decision": {
             "rollout_decision": "control"
           },
-          "rationale": "checkout_error guardrail tripped (+477.2%); rolled back to control."
+          "rationale": "checkout_error guardrail tripped (+250.2%); rolled back to control."
         }
       },
       {
@@ -336,7 +336,7 @@
         "kind": "complete_experiment",
         "status": "executed",
         "summary": "Complete experiment #2 (\"Interactive Checkout Estimator Conversion Experiment\") with decision \"variant\"",
-        "createdAt": "2026-11-27T13:01:55.797Z",
+        "createdAt": "2026-11-28T21:15:19.964Z",
         "decidedBy": "human-operator",
         "payload": {
           "kind": "complete_experiment",
@@ -347,31 +347,31 @@
             "rollout_decision": "variant",
             "rollout_variant": 1
           },
-          "rationale": "+159.2% conversion lift (99.86% win prob) with clean guardrails."
+          "rationale": "+181% conversion lift (99.83% win prob) with clean guardrails."
         }
       }
     ],
     "auditLog": [
       {
         "id": "aud_replay_3",
-        "timestamp": "2026-11-27T13:01:55.797Z",
+        "timestamp": "2026-11-28T21:15:19.964Z",
         "actor": "flagship-executor",
         "action": "EXECUTED_COMPLETE_EXPERIMENT",
         "detail": "Completed Experiment #3 with rollout_decision=\"control\" after guardrail_tripped"
       },
       {
         "id": "aud_replay_2",
-        "timestamp": "2026-11-27T13:01:55.797Z",
+        "timestamp": "2026-11-28T21:15:19.964Z",
         "actor": "flagship-executor",
         "action": "EXECUTED_COMPLETE_EXPERIMENT",
         "detail": "Completed Experiment #2 with rollout_decision=\"variant\" and generated cleanup-pr.diff"
       },
       {
         "id": "aud_replay_1",
-        "timestamp": "2026-11-27T13:01:55.797Z",
+        "timestamp": "2026-11-28T21:15:19.964Z",
         "actor": "sdk-simulator",
         "action": "SIMULATE_TRAFFIC",
-        "detail": "Simulated 240 identities (335 events ingested in recorded E2E run)"
+        "detail": "Simulated 240 identities (326 events ingested in recorded E2E run)"
       }
     ],
     "activeExperimentId": 2
@@ -396,14 +396,14 @@
         "recommendedVariantId": 1,
         "totalExposures": 240,
         "exposuresByVariant": {
-          "control": 113,
-          "interactive_estimator": 127
+          "control": 120,
+          "interactive_estimator": 120
         },
         "quarantinedIdentities": 0,
         "srmPValue": null,
         "srmDetected": false,
         "reasons": [
-          "Simulated 240-identity cohort cleared floors (>= 50 identities & >= 5 conversions/arm): +159.2% lift, 99.86% Bayesian win probability, clean checkout_error guardrail."
+          "Simulated 240-identity cohort cleared floors (>= 50 identities & >= 5 conversions/arm): +181% lift, 99.83% Bayesian win probability, clean checkout_error guardrail."
         ],
         "metrics": [
           {
@@ -416,9 +416,9 @@
             "variants": [
               {
                 "variantKey": "control",
-                "identities": 113,
-                "sum": 23,
-                "mean": 0.20353982300884957,
+                "identities": 120,
+                "sum": 21,
+                "mean": 0.175,
                 "lift": null,
                 "ciLow": null,
                 "ciHigh": null,
@@ -426,13 +426,13 @@
               },
               {
                 "variantKey": "interactive_estimator",
-                "identities": 127,
-                "sum": 67,
-                "mean": 0.5275590551181102,
-                "lift": 1.5919999999999999,
-                "ciLow": 0.55,
-                "ciHigh": 2.634,
-                "chanceToWin": 0.9986291596518608
+                "identities": 120,
+                "sum": 59,
+                "mean": 0.49166666666666664,
+                "lift": 1.81,
+                "ciLow": 0.599,
+                "ciHigh": 3.02,
+                "chanceToWin": 0.9983078418439961
               }
             ]
           },
@@ -446,9 +446,9 @@
             "variants": [
               {
                 "variantKey": "control",
-                "identities": 113,
-                "sum": 1,
-                "mean": 0.008849557522123894,
+                "identities": 120,
+                "sum": 5,
+                "mean": 0.041666666666666664,
                 "lift": null,
                 "ciLow": null,
                 "ciHigh": null,
@@ -456,9 +456,9 @@
               },
               {
                 "variantKey": "interactive_estimator",
-                "identities": 127,
-                "sum": 4,
-                "mean": 0.031496062992125984,
+                "identities": 120,
+                "sum": 1,
+                "mean": 0.008333333333333333,
                 "lift": null,
                 "ciLow": null,
                 "ciHigh": null,
@@ -492,14 +492,14 @@
         "recommendedVariantId": null,
         "totalExposures": 240,
         "exposuresByVariant": {
-          "control": 124,
-          "aggressive_prefetch": 116
+          "control": 121,
+          "aggressive_prefetch": 119
         },
         "quarantinedIdentities": 0,
         "srmPValue": null,
         "srmDetected": false,
         "reasons": [
-          "Guardrail metric \"Checkout Validation Error\" (not_increase) spiked +477.2% (5/124 -> 27/116), overriding +60.3% goal lift and routing recommendation to \"control\"."
+          "Guardrail metric \"Checkout Validation Error\" (not_increase) spiked +250.2% (9/121 -> 31/119), overriding +48.3% goal lift and routing recommendation to \"control\"."
         ],
         "metrics": [
           {
@@ -512,9 +512,9 @@
             "variants": [
               {
                 "variantKey": "control",
-                "identities": 124,
+                "identities": 121,
                 "sum": 24,
-                "mean": 0.1935483870967742,
+                "mean": 0.19834710743801653,
                 "lift": null,
                 "ciLow": null,
                 "ciHigh": null,
@@ -522,13 +522,13 @@
               },
               {
                 "variantKey": "aggressive_prefetch",
-                "identities": 116,
-                "sum": 36,
-                "mean": 0.3103448275862069,
-                "lift": 0.603,
+                "identities": 119,
+                "sum": 35,
+                "mean": 0.29411764705882354,
+                "lift": 0.483,
                 "ciLow": null,
                 "ciHigh": null,
-                "chanceToWin": 0.9486258807704776
+                "chanceToWin": 0.9193916519767383
               }
             ]
           },
@@ -542,9 +542,9 @@
             "variants": [
               {
                 "variantKey": "control",
-                "identities": 124,
-                "sum": 5,
-                "mean": 0.04032258064516129,
+                "identities": 121,
+                "sum": 9,
+                "mean": 0.0743801652892562,
                 "lift": null,
                 "ciLow": null,
                 "ciHigh": null,
@@ -552,13 +552,13 @@
               },
               {
                 "variantKey": "aggressive_prefetch",
-                "identities": 116,
-                "sum": 27,
-                "mean": 0.23275862068965517,
-                "lift": 4.772,
+                "identities": 119,
+                "sum": 31,
+                "mean": 0.2605042016806723,
+                "lift": 2.502,
                 "ciLow": null,
                 "ciHigh": null,
-                "chanceToWin": 0.0397087767279698
+                "chanceToWin": 0.02281002336618787
               }
             ]
           }
@@ -582,21 +582,21 @@
       "id": "rec_2",
       "timestamp": "13:01:27",
       "event": "checkout_completed",
-      "detail": "Conversion recorded in simulated E2E cohort (67/127 treatment vs 23/113 control)",
+      "detail": "Conversion recorded in simulated E2E cohort (59/120 treatment vs 21/120 control)",
       "kind": "conversion"
     },
     {
       "id": "rec_3",
       "timestamp": "13:01:28",
       "event": "flushEvents()",
-      "detail": "Flushed recorded batch to PostgreSQL flagsmith_database (335 total events ingested)",
+      "detail": "Flushed recorded batch to PostgreSQL flagsmith_database (326 total events ingested)",
       "kind": "flush"
     },
     {
       "id": "rec_4",
       "timestamp": "13:01:44",
       "event": "checkout_error",
-      "detail": "Exp #3 Guardrail Regression Probe tripped (+477.2% error surge) -> rolled back to control",
+      "detail": "Exp #3 Guardrail Regression Probe tripped (+250.2% error surge) -> rolled back to control",
       "kind": "guardrail"
     }
   ]
