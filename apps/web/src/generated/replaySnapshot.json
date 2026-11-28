@@ -1,0 +1,603 @@
+{
+  "generatedAt": "2026-11-27T13:01:55.797Z",
+  "latestE2e": {
+    "timestamp": "2026-11-27T13:01:55.797Z",
+    "flagsmithApiUrl": "http://localhost:8000",
+    "flagsmithVersion": "2.295.2",
+    "experimentId": 2,
+    "featureName": "checkout_estimator_flow",
+    "totalIdentitiesSimulated": 240,
+    "warehouseEventsIngested": 335,
+    "totalExposuresMeasured": 240,
+    "quarantinedIdentities": 0,
+    "srmPValue": null,
+    "bayesianVerdict": "ready_to_ship",
+    "winProbability": 0.9986291596518608,
+    "liftPct": 159.2,
+    "credibleInterval95": [
+      55,
+      263.4
+    ],
+    "guardrailClean": true,
+    "completedRolloutDecision": "variant",
+    "experimentStats": {
+      "controlIdentities": 113,
+      "controlConversions": 23,
+      "controlErrors": 1,
+      "controlRevenueUsd": 2277,
+      "treatmentIdentities": 127,
+      "treatmentConversions": 67,
+      "treatmentErrors": 4,
+      "treatmentRevenueUsd": 9983
+    },
+    "guardrailProbeExperimentId": 3,
+    "guardrailProbeVerdict": "guardrail_tripped",
+    "guardrailProbeRollbackDecision": "control",
+    "guardrailProbeStats": {
+      "controlIdentities": 124,
+      "controlConversions": 24,
+      "controlErrors": 5,
+      "treatmentVariantKey": "aggressive_prefetch",
+      "treatmentIdentities": 116,
+      "treatmentConversions": 36,
+      "treatmentErrors": 27,
+      "goalLiftPct": 60.3,
+      "goalWinProbability": 0.9486258807704776,
+      "guardrailLiftPct": 477.2,
+      "guardrailChanceToWin": 0.0397087767279698
+    },
+    "mcpStdioToolsVerified": true,
+    "liveUiProxyVerified": true,
+    "cliRawChars": 5867,
+    "cliFilteredChars": 1250,
+    "cliRawEstTokens": 1469,
+    "cliFilteredEstTokens": 313,
+    "cliTokenReductionPct": 78.7,
+    "cohortDataOrigin": "simulated_deterministic_cohort_injected_effect"
+  },
+  "summary": {
+    "timestamp": "2026-11-27T13:01:55.797Z",
+    "flagsmithApiUrl": "http://localhost:8000",
+    "flagsmithVersion": "2.295.2",
+    "experimentId": 2,
+    "featureName": "checkout_estimator_flow",
+    "totalIdentitiesSimulated": 240,
+    "warehouseEventsIngested": 335,
+    "totalExposuresMeasured": 240,
+    "quarantinedIdentities": 0,
+    "srmPValue": null,
+    "bayesianVerdict": "ready_to_ship",
+    "winProbability": 0.9986291596518608,
+    "liftPct": 159.2,
+    "credibleInterval95": [
+      55,
+      263.4
+    ],
+    "guardrailClean": true,
+    "completedRolloutDecision": "variant",
+    "experimentStats": {
+      "controlIdentities": 113,
+      "controlConversions": 23,
+      "controlErrors": 1,
+      "controlRevenueUsd": 2277,
+      "treatmentIdentities": 127,
+      "treatmentConversions": 67,
+      "treatmentErrors": 4,
+      "treatmentRevenueUsd": 9983
+    },
+    "guardrailProbeExperimentId": 3,
+    "guardrailProbeVerdict": "guardrail_tripped",
+    "guardrailProbeRollbackDecision": "control",
+    "guardrailProbeStats": {
+      "controlIdentities": 124,
+      "controlConversions": 24,
+      "controlErrors": 5,
+      "treatmentVariantKey": "aggressive_prefetch",
+      "treatmentIdentities": 116,
+      "treatmentConversions": 36,
+      "treatmentErrors": 27,
+      "goalLiftPct": 60.3,
+      "goalWinProbability": 0.9486258807704776,
+      "guardrailLiftPct": 477.2,
+      "guardrailChanceToWin": 0.0397087767279698
+    },
+    "mcpStdioToolsVerified": true,
+    "liveUiProxyVerified": true,
+    "cliRawChars": 5867,
+    "cliFilteredChars": 1250,
+    "cliRawEstTokens": 1469,
+    "cliFilteredEstTokens": 313,
+    "cliTokenReductionPct": 78.7,
+    "cohortDataOrigin": "simulated_deterministic_cohort_injected_effect"
+  },
+  "benchmark": {
+    "timestamp": "2026-11-27T13:01:55.797Z",
+    "flagsmithApiUrl": "http://localhost:8000",
+    "experimentId": 2,
+    "method": "Live Flagsmith v2 CLI execution across full 5-stage experiment workflow (token estimate = ceil(chars / 4))",
+    "totalRawChars": 5867,
+    "totalCompactChars": 1250,
+    "totalRawEstTokens": 1469,
+    "totalCompactEstTokens": 313,
+    "tokenReductionPct": 78.7,
+    "stages": [
+      {
+        "stage": "1_warehouse_check",
+        "rawChars": 318,
+        "compactChars": 62,
+        "rawEstTokens": 80,
+        "compactEstTokens": 16,
+        "reductionPct": 80.5
+      },
+      {
+        "stage": "2_idempotency_features",
+        "rawChars": 753,
+        "compactChars": 224,
+        "rawEstTokens": 189,
+        "compactEstTokens": 56,
+        "reductionPct": 70.3
+      },
+      {
+        "stage": "3_idempotency_metrics",
+        "rawChars": 1874,
+        "compactChars": 252,
+        "rawEstTokens": 469,
+        "compactEstTokens": 63,
+        "reductionPct": 86.6
+      },
+      {
+        "stage": "4_experiment_eval_and_results",
+        "rawChars": 2755,
+        "compactChars": 664,
+        "rawEstTokens": 689,
+        "compactEstTokens": 166,
+        "reductionPct": 75.9
+      },
+      {
+        "stage": "5_post_rollout_verify",
+        "rawChars": 167,
+        "compactChars": 48,
+        "rawEstTokens": 42,
+        "compactEstTokens": 12,
+        "reductionPct": 71.3
+      }
+    ]
+  },
+  "measure": {
+    "timestamp": "2026-11-28T16:08:12.477Z",
+    "flagsmithApiUrl": "http://localhost:8000",
+    "experimentId": 2,
+    "tokenizer": "o200k_base",
+    "disclaimer": "o200k_base tokenizer, not Claude's tokenizer; per-run CLI output only; excludes agent reasoning",
+    "skillFiles": {
+      "skillMd": {
+        "lines": 29,
+        "chars": 3209,
+        "estCharsDiv4": 803,
+        "o200kTokens": 809
+      },
+      "provisionMd": {
+        "lines": 37,
+        "chars": 3007,
+        "estCharsDiv4": 752,
+        "o200kTokens": 758
+      }
+    },
+    "cliOutputPayload": {
+      "totalRawChars": 7242,
+      "totalCompactChars": 1483,
+      "charReductionPct": 79.5,
+      "totalRawEstCharsDiv4": 1812,
+      "totalCompactEstCharsDiv4": 372,
+      "totalRawO200kTokens": 2037,
+      "totalCompactO200kTokens": 459,
+      "o200kReductionPct": 77.5
+    },
+    "stages": [
+      {
+        "stage": "1_warehouse_check",
+        "raw": {
+          "chars": 319,
+          "estCharsDiv4": 80,
+          "o200kTokens": 96
+        },
+        "compact": {
+          "chars": 63,
+          "estCharsDiv4": 16,
+          "o200kTokens": 20
+        },
+        "charReductionPct": 80.3,
+        "o200kReductionPct": 79.2
+      },
+      {
+        "stage": "2_idempotency_features",
+        "raw": {
+          "chars": 1114,
+          "estCharsDiv4": 279,
+          "o200kTokens": 310
+        },
+        "compact": {
+          "chars": 326,
+          "estCharsDiv4": 82,
+          "o200kTokens": 88
+        },
+        "charReductionPct": 70.7,
+        "o200kReductionPct": 71.6
+      },
+      {
+        "stage": "3_idempotency_metrics",
+        "raw": {
+          "chars": 2887,
+          "estCharsDiv4": 722,
+          "o200kTokens": 746
+        },
+        "compact": {
+          "chars": 382,
+          "estCharsDiv4": 96,
+          "o200kTokens": 112
+        },
+        "charReductionPct": 86.8,
+        "o200kReductionPct": 85
+      },
+      {
+        "stage": "4_experiment_eval_and_results",
+        "raw": {
+          "chars": 2755,
+          "estCharsDiv4": 689,
+          "o200kTokens": 834
+        },
+        "compact": {
+          "chars": 664,
+          "estCharsDiv4": 166,
+          "o200kTokens": 228
+        },
+        "charReductionPct": 75.9,
+        "o200kReductionPct": 72.7
+      },
+      {
+        "stage": "5_post_rollout_verify",
+        "raw": {
+          "chars": 167,
+          "estCharsDiv4": 42,
+          "o200kTokens": 51
+        },
+        "compact": {
+          "chars": 48,
+          "estCharsDiv4": 12,
+          "o200kTokens": 11
+        },
+        "charReductionPct": 71.3,
+        "o200kReductionPct": 78.4
+      }
+    ]
+  },
+  "cleanupDiff": "--- a/apps/web/src/components/CheckoutLab.tsx\n+++ b/apps/web/src/components/CheckoutLab.tsx\n@@ -71,19 +71,9 @@\n   const syncFlagAndExposure = useCallback(\n     (activeId: string) => {\n-      const expFlag = flagsmith.getExperimentFlag('checkout_estimator_flow') as\n-        | { enabled?: boolean; value?: unknown; variant?: string | null; experiment?: { inExperiment?: boolean } }\n-        | undefined;\n-      const resolvedTreatment =\n-        expFlag?.enabled &&\n-        (expFlag?.variant === 'interactive_estimator' || String(expFlag?.value) === 'interactive_estimator');\n-      const nextVariant = resolvedTreatment ? 'interactive_estimator' : 'control';\n+      // Experiment concluded (variant) -> graduate permanent winner: interactive_estimator\n+      const nextVariant = 'interactive_estimator';\n       setVariant(nextVariant);\n     },\n     [appendEvent]\n   );",
+  "autopilotState": {
+    "config": {
+      "flagsmithApiUrl": "Static Replay (recorded Flagsmith 2.295.2)",
+      "flagsmithEventsUrl": "Static Replay (no live SDK events)",
+      "projectId": "1",
+      "environmentKey": "",
+      "environmentName": "Development (Recorded)"
+    },
+    "warehouse": {
+      "connected": true,
+      "connections": [
+        {
+          "status": "connected",
+          "total_events_received": 335
+        }
+      ]
+    },
+    "experiments": [
+      {
+        "id": 3,
+        "name": "Guardrail Regression Probe",
+        "status": "completed",
+        "hypothesis": "Verify FlagShip automatically rolls back to control when checkout_error guardrail spikes even if conversion appears to improve.",
+        "rollout_decision": "control",
+        "feature": {
+          "name": "checkout_guardrail_probe",
+          "initial_value": "safe_baseline"
+        }
+      },
+      {
+        "id": 2,
+        "name": "Interactive Checkout Estimator Conversion Experiment",
+        "status": "completed",
+        "hypothesis": "Replacing static pricing tier cards with an interactive workload-to-cost estimator increases checkout_completed by at least 20% without increasing checkout_error.",
+        "rollout_decision": "variant",
+        "feature": {
+          "name": "checkout_estimator_flow",
+          "initial_value": "static_tiers"
+        }
+      }
+    ],
+    "proposals": [
+      {
+        "id": "prop_replay_gate2_rollback",
+        "kind": "complete_experiment",
+        "status": "executed",
+        "summary": "Complete experiment #3 (\"Guardrail Regression Probe\") with decision \"control\"",
+        "createdAt": "2026-11-27T13:01:55.797Z",
+        "decidedBy": "human-operator",
+        "payload": {
+          "kind": "complete_experiment",
+          "experimentId": 3,
+          "plannerMode": "gemini",
+          "decision": {
+            "rollout_decision": "control"
+          },
+          "rationale": "checkout_error guardrail tripped (+477.2%); rolled back to control."
+        }
+      },
+      {
+        "id": "prop_replay_gate2_winner",
+        "kind": "complete_experiment",
+        "status": "executed",
+        "summary": "Complete experiment #2 (\"Interactive Checkout Estimator Conversion Experiment\") with decision \"variant\"",
+        "createdAt": "2026-11-27T13:01:55.797Z",
+        "decidedBy": "human-operator",
+        "payload": {
+          "kind": "complete_experiment",
+          "experimentId": 2,
+          "plannerMode": "gemini",
+          "cleanupDiffPreview": "--- a/apps/web/src/components/CheckoutLab.tsx\n+++ b/apps/web/src/components/CheckoutLab.tsx\n@@ -71,19 +71,9 @@\n   const syncFlagAndExposure = useCallback(\n     (activeId: string) => {\n-      const expFlag = flagsmith.getExperimentFlag('checkout_estimator_flow') as\n-        | { enabled?: boolean; value?: unknown; variant?: string | null; experiment?: { inExperiment?: boolean } }\n-        | undefined;\n-      const resolvedTreatment =\n-        expFlag?.enabled &&\n-        (expFlag?.variant === 'interactive_estimator' || String(expFlag?.value) === 'interactive_estimator');\n-      const nextVariant = resolvedTreatment ? 'interactive_estimator' : 'control';\n+      // Experiment concluded (variant) -> graduate permanent winner: interactive_estimator\n+      const nextVariant = 'interactive_estimator';\n       setVariant(nextVariant);\n     },\n     [appendEvent]\n   );",
+          "decision": {
+            "rollout_decision": "variant",
+            "rollout_variant": 1
+          },
+          "rationale": "+159.2% conversion lift (99.86% win prob) with clean guardrails."
+        }
+      }
+    ],
+    "auditLog": [
+      {
+        "id": "aud_replay_3",
+        "timestamp": "2026-11-27T13:01:55.797Z",
+        "actor": "flagship-executor",
+        "action": "EXECUTED_COMPLETE_EXPERIMENT",
+        "detail": "Completed Experiment #3 with rollout_decision=\"control\" after guardrail_tripped"
+      },
+      {
+        "id": "aud_replay_2",
+        "timestamp": "2026-11-27T13:01:55.797Z",
+        "actor": "flagship-executor",
+        "action": "EXECUTED_COMPLETE_EXPERIMENT",
+        "detail": "Completed Experiment #2 with rollout_decision=\"variant\" and generated cleanup-pr.diff"
+      },
+      {
+        "id": "aud_replay_1",
+        "timestamp": "2026-11-27T13:01:55.797Z",
+        "actor": "sdk-simulator",
+        "action": "SIMULATE_TRAFFIC",
+        "detail": "Simulated 240 identities (335 events ingested in recorded E2E run)"
+      }
+    ],
+    "activeExperimentId": 2
+  },
+  "evaluations": {
+    "2": {
+      "experiment": {
+        "id": 2,
+        "name": "Interactive Checkout Estimator Conversion Experiment",
+        "status": "completed",
+        "hypothesis": "Replacing static pricing tier cards with an interactive workload-to-cost estimator increases checkout_completed by at least 20% without increasing checkout_error.",
+        "rollout_decision": "variant",
+        "feature": {
+          "name": "checkout_estimator_flow",
+          "initial_value": "static_tiers"
+        }
+      },
+      "report": {
+        "verdict": "ready_to_ship",
+        "recommendedDecision": "variant",
+        "recommendedVariantKey": "interactive_estimator",
+        "recommendedVariantId": 1,
+        "totalExposures": 240,
+        "exposuresByVariant": {
+          "control": 113,
+          "interactive_estimator": 127
+        },
+        "quarantinedIdentities": 0,
+        "srmPValue": null,
+        "srmDetected": false,
+        "reasons": [
+          "Simulated 240-identity cohort cleared floors (>= 50 identities & >= 5 conversions/arm): +159.2% lift, 99.86% Bayesian win probability, clean checkout_error guardrail."
+        ],
+        "metrics": [
+          {
+            "metricId": 1,
+            "metricName": "Checkout Completed",
+            "aggregation": "occurrence",
+            "expectedDirection": "increase",
+            "isGuardrail": false,
+            "guardrailHarmDetected": false,
+            "variants": [
+              {
+                "variantKey": "control",
+                "identities": 113,
+                "sum": 23,
+                "mean": 0.20353982300884957,
+                "lift": null,
+                "ciLow": null,
+                "ciHigh": null,
+                "chanceToWin": null
+              },
+              {
+                "variantKey": "interactive_estimator",
+                "identities": 127,
+                "sum": 67,
+                "mean": 0.5275590551181102,
+                "lift": 1.5919999999999999,
+                "ciLow": 0.55,
+                "ciHigh": 2.634,
+                "chanceToWin": 0.9986291596518608
+              }
+            ]
+          },
+          {
+            "metricId": 2,
+            "metricName": "Checkout Validation Error",
+            "aggregation": "occurrence",
+            "expectedDirection": "not_increase",
+            "isGuardrail": true,
+            "guardrailHarmDetected": false,
+            "variants": [
+              {
+                "variantKey": "control",
+                "identities": 113,
+                "sum": 1,
+                "mean": 0.008849557522123894,
+                "lift": null,
+                "ciLow": null,
+                "ciHigh": null,
+                "chanceToWin": null
+              },
+              {
+                "variantKey": "interactive_estimator",
+                "identities": 127,
+                "sum": 4,
+                "mean": 0.031496062992125984,
+                "lift": null,
+                "ciLow": null,
+                "ciHigh": null,
+                "chanceToWin": null
+              }
+            ]
+          }
+        ]
+      },
+      "cleanup": {
+        "diff": "--- a/apps/web/src/components/CheckoutLab.tsx\n+++ b/apps/web/src/components/CheckoutLab.tsx\n@@ -71,19 +71,9 @@\n   const syncFlagAndExposure = useCallback(\n     (activeId: string) => {\n-      const expFlag = flagsmith.getExperimentFlag('checkout_estimator_flow') as\n-        | { enabled?: boolean; value?: unknown; variant?: string | null; experiment?: { inExperiment?: boolean } }\n-        | undefined;\n-      const resolvedTreatment =\n-        expFlag?.enabled &&\n-        (expFlag?.variant === 'interactive_estimator' || String(expFlag?.value) === 'interactive_estimator');\n-      const nextVariant = resolvedTreatment ? 'interactive_estimator' : 'control';\n+      // Experiment concluded (variant) -> graduate permanent winner: interactive_estimator\n+      const nextVariant = 'interactive_estimator';\n       setVariant(nextVariant);\n     },\n     [appendEvent]\n   );",
+        "cliArchiveCommand": "flagsmith feature update checkout_estimator_flow --archive"
+      }
+    },
+    "3": {
+      "experiment": {
+        "id": 3,
+        "name": "Guardrail Regression Probe",
+        "status": "completed",
+        "hypothesis": "Verify FlagShip automatically rolls back to control when checkout_error guardrail spikes even if conversion appears to improve.",
+        "rollout_decision": "control",
+        "feature": {
+          "name": "checkout_guardrail_probe",
+          "initial_value": "safe_baseline"
+        }
+      },
+      "report": {
+        "verdict": "guardrail_tripped",
+        "recommendedDecision": "control",
+        "recommendedVariantKey": null,
+        "recommendedVariantId": null,
+        "totalExposures": 240,
+        "exposuresByVariant": {
+          "control": 124,
+          "aggressive_prefetch": 116
+        },
+        "quarantinedIdentities": 0,
+        "srmPValue": null,
+        "srmDetected": false,
+        "reasons": [
+          "Guardrail metric \"Checkout Validation Error\" (not_increase) spiked +477.2% (5/124 -> 27/116), overriding +60.3% goal lift and routing recommendation to \"control\"."
+        ],
+        "metrics": [
+          {
+            "metricId": 1,
+            "metricName": "Checkout Completed",
+            "aggregation": "occurrence",
+            "expectedDirection": "increase",
+            "isGuardrail": false,
+            "guardrailHarmDetected": false,
+            "variants": [
+              {
+                "variantKey": "control",
+                "identities": 124,
+                "sum": 24,
+                "mean": 0.1935483870967742,
+                "lift": null,
+                "ciLow": null,
+                "ciHigh": null,
+                "chanceToWin": null
+              },
+              {
+                "variantKey": "aggressive_prefetch",
+                "identities": 116,
+                "sum": 36,
+                "mean": 0.3103448275862069,
+                "lift": 0.603,
+                "ciLow": null,
+                "ciHigh": null,
+                "chanceToWin": 0.9486258807704776
+              }
+            ]
+          },
+          {
+            "metricId": 2,
+            "metricName": "Checkout Validation Error",
+            "aggregation": "occurrence",
+            "expectedDirection": "not_increase",
+            "isGuardrail": true,
+            "guardrailHarmDetected": true,
+            "variants": [
+              {
+                "variantKey": "control",
+                "identities": 124,
+                "sum": 5,
+                "mean": 0.04032258064516129,
+                "lift": null,
+                "ciLow": null,
+                "ciHigh": null,
+                "chanceToWin": null
+              },
+              {
+                "variantKey": "aggressive_prefetch",
+                "identities": 116,
+                "sum": 27,
+                "mean": 0.23275862068965517,
+                "lift": 4.772,
+                "ciLow": null,
+                "ciHigh": null,
+                "chanceToWin": 0.0397087767279698
+              }
+            ]
+          }
+        ]
+      },
+      "cleanup": {
+        "diff": "--- a/apps/web/src/components/CheckoutLab.tsx\n+++ b/apps/web/src/components/CheckoutLab.tsx\n@@ -71,19 +71,9 @@\n   const syncFlagAndExposure = useCallback(\n     (activeId: string) => {\n-      const expFlag = flagsmith.getExperimentFlag('checkout_estimator_flow') as\n-        | { enabled?: boolean; value?: unknown; variant?: string | null; experiment?: { inExperiment?: boolean } }\n-        | undefined;\n-      const resolvedTreatment =\n-        expFlag?.enabled &&\n-        (expFlag?.variant === 'interactive_estimator' || String(expFlag?.value) === 'interactive_estimator');\n-      const nextVariant = resolvedTreatment ? 'interactive_estimator' : 'control';\n+      // Experiment concluded (variant) -> graduate permanent winner: interactive_estimator\n+      const nextVariant = 'interactive_estimator';\n       setVariant(nextVariant);\n     },\n     [appendEvent]\n   );",
+        "cliArchiveCommand": "flagsmith feature update checkout_guardrail_probe --archive"
+      }
+    }
+  },
+  "recordedCheckoutEvents": [
+    {
+      "id": "rec_1",
+      "timestamp": "13:01:25",
+      "event": "$flag_exposure",
+      "detail": "checkout_estimator_flow=interactive_estimator (recorded replay_visitor_01, inExperiment=true)",
+      "kind": "exposure"
+    },
+    {
+      "id": "rec_2",
+      "timestamp": "13:01:27",
+      "event": "checkout_completed",
+      "detail": "Conversion recorded in simulated E2E cohort (67/127 treatment vs 23/113 control)",
+      "kind": "conversion"
+    },
+    {
+      "id": "rec_3",
+      "timestamp": "13:01:28",
+      "event": "flushEvents()",
+      "detail": "Flushed recorded batch to PostgreSQL flagsmith_database (335 total events ingested)",
+      "kind": "flush"
+    },
+    {
+      "id": "rec_4",
+      "timestamp": "13:01:44",
+      "event": "checkout_error",
+      "detail": "Exp #3 Guardrail Regression Probe tripped (+477.2% error surge) -> rolled back to control",
+      "kind": "guardrail"
+    }
+  ]
+}
