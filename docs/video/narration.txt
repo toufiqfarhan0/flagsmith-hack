@@ -1,19 +1,19 @@
 # FlagShip 2:30 TTS Narration Script (Numbers Spelled for Voice-Over)
 
 [00:00 - 00:25 | Guardrail Moment]
-From pinned Flagsmith two point two nine five point two, FlagShip enforces two hard stops: four-oh-three approval gates, and error guardrails overriding Bayesian wins. On Experiment three, checkout guardrail probe, conversion rose nineteen point four to thirty-one percent, while checkout error surged four to twenty-three point three percent — plus four hundred seventy-seven point two percent — tripping guardrail tripped and rolling back to control.
+From pinned Flagsmith two point two nine five point two, FlagShip enforces two hard stops: four-oh-three approval gates, and error guardrails overriding Bayesian wins. On Experiment three, checkout guardrail probe, conversion rose nineteen point eight to twenty-nine point four percent, while checkout error surged seven point four to twenty-six point one percent — plus two hundred fifty point two percent — tripping guardrail tripped and rolling back to control.
 
 [00:25 - 00:55 | Live MCP Agent Run]
-Flagsmith's two point two nine five point two MCP spec omits lifecycle endpoints. With flagship MCP inside Antigravity using gemini-4-hydrogen, flagsmith propose experiment plan queued prop a-f-two-c on claude mcp checkout cta. Unapproved flagsmith execute approved plan failed closed with APPROVAL REQUIRED. After Human Approve and flagsmith get approval status, execute starts Experiment five.
+Flagsmith's two point two nine five point two MCP spec omits lifecycle endpoints. With flagship MCP inside Antigravity using gemini-4-hydrogen, flagsmith propose experiment plan queued prop a-f-two-c on claude mcp checkout cta. Unapproved flagsmith execute approved plan failed closed with APPROVAL REQUIRED. After Human Approve and flagsmith get approval status, execute starts the experiment.
 
 [00:55 - 01:25 | Live Experiment, Bayesian Proof & Cleanup]
-DevFlow checkout splits checkout estimator flow fifty-fifty between static tiers and interactive estimator. Across two hundred forty simulated identities with a large injected effect, Experiment two lifted conversion twenty point four to fifty-two point eight percent — plus one hundred fifty-nine point two percent lift, ninety-nine point eight six percent win prob, credible interval plus fifty-five to two hundred sixty-three point four percent — with clean guardrails, emitting a cleanup diff.
+DevFlow checkout splits checkout estimator flow fifty-fifty between static tiers and interactive estimator. Across two hundred forty simulated identities with a large injected effect, Experiment two lifted conversion seventeen point five to forty-nine point two percent — plus one hundred eighty-one percent lift, ninety-nine point eight three percent win prob, credible interval plus fifty-nine point nine to three hundred two percent — with clean guardrails, emitting a cleanup diff.
 
 [01:25 - 01:50 | Built on Self-Hosted Flagsmith: Reusable Packages]
 Built on pinned Flagsmith two point two nine five point two, FlagShip ships three reusable MIT packages: flagship MCP adds fourteen approval-gated lifecycle tools, flagship exp-client runs sample-floor, SRM, and sparse-baseline guardrail checks, and FlagShip Inspector streams live bucketing, dollar flag exposure, and flush events for Postgres port eight thousand or ClickHouse port eight thousand eighty. Docker Compose is included so judges can reproduce everything cleanly.
 
 [01:50 - 02:20 | Track 04 Skill & Safety Finding]
-Flagsmith experiment shipper — three thousand two hundred nine chars, eight hundred nine o-two-hundred-k base tokens — passes skills-ref and skill verify. Only complete control stops a running experiment on two point two nine five point two. Antigravity logged twenty-six thousand four hundred seventy-seven input and ten thousand two hundred sixty-eight output tokens across seven MCP turns; exp compact cuts CLI output seventy-seven point five percent across five stages.
+Flagsmith experiment shipper — three thousand two hundred nine chars, eight hundred nine o-two-hundred-k base tokens — passes skills-ref and skill verify. Only complete control stops a running experiment on two point two nine five point two. Antigravity logged twenty-six thousand four hundred seventy-seven input and ten thousand two hundred sixty-eight output across seven MCP turns; exp compact cuts o-two-hundred-k CLI output seventy-four point six percent with three metrics.
 
 [02:20 - 02:30 | Close]
 FlagShip: human-gated Flagsmith experiments, automatic error rollbacks, verified kill-switch safety, and clean stale-flag cleanup.

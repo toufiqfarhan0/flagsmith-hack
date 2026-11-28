@@ -1,6 +1,8 @@
 # MCP Agent Demo Run Kit (`@flagship/mcp` + Antigravity `gemini-4-hydrogen`)
 
-This run kit documents the live `@flagship/mcp` -> Flagsmith `2.295.2` flow executed by **an MCP agent (Antigravity, model `gemini-4-hydrogen`)**, alongside standalone Claude Code / Cursor setup via [`.mcp.json`](../.mcp.json).
+Recorded on `2026-11-28`; that experiment was removed when the volume was reset for the final clean run.
+
+This run kit documents the live `@flagship/mcp` -> Flagsmith `2.295.2` flow executed by **MCP agent: Antigravity, model gemini-4-hydrogen** (separate from Control Plane planner: `gemini-3-flash-preview via the Gemini API (live-tested)`), alongside standalone Cursor / stdio setup via [`.mcp.json`](../.mcp.json).
 
 ---
 
@@ -9,7 +11,7 @@ This run kit documents the live `@flagship/mcp` -> Flagsmith `2.295.2` flow exec
 ```bash
 # 1. Ensure Flagsmith Docker (2.295.2) and control plane are healthy
 npm run demo -- --prepare-only
-# (Do NOT re-run infra:reset or test:e2e if keeping frozen Experiment #2/#3 + #5 state)
+# (Do NOT re-run infra:reset or test:e2e if keeping frozen Experiment #2/#3 state)
 
 # Confirm these are listening:
 #   http://localhost:8000  -> Flagsmith dashboard & API

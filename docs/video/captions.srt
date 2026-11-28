@@ -6,12 +6,12 @@ FlagShip enforces two hard stops on pinned Flagsmith 2.295.2:
 2
 00:00:25,000 --> 00:00:55,000
 @flagship/mcp (Antigravity, gemini-4-hydrogen): propose -> APPROVAL_REQUIRED block
--> Human Approve -> get_approval_status -> execute starts Exp #5 (claude_mcp_checkout_cta).
+-> Human Approve -> get_approval_status -> execute starts the experiment (claude_mcp_checkout_cta).
 
 3
 00:00:55,000 --> 00:01:25,000
-Simulated Exp #2 (240 identities, 335 events): +159.2% lift,
-99.86% win prob, 95% CI [+55.0%, +263.4%], clean guardrails + cleanup-pr.diff.
+Simulated Exp #2 (240 identities, 326 events): +181.0% lift,
+99.83% win prob, 95% CI [+59.9%, +302.0%], clean guardrails + cleanup-pr.diff.
 
 4
 00:01:25,000 --> 00:01:50,000
@@ -21,7 +21,7 @@ Three MIT packages on Flagsmith 2.295.2:
 5
 00:01:50,000 --> 00:02:20,000
 Track 04 skill verified (19/19 CLI steps): flag disable/pause keep SPLIT live;
-only complete("control") stops it. 77.5% fewer CLI output tokens (o200k_base, 2,037 -> 459).
+only complete("control") stops it. 74.6% o200k_base CLI savings (1,658 -> 421, 3 metrics).
 
 6
 00:02:20,000 --> 00:02:30,000

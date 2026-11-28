@@ -1,23 +1,32 @@
 # FlagShip
 
+Feature flags ship code safely — until an AI agent pushes an unreviewed rollout, misses a sparse error spike, or runs `flag disable` on an active experiment while the segment override keeps serving treatment. Teams get stuck juggling 16 manual Flagsmith steps or risking production incidents.
+
+That's why we built **FlagShip**: a human-gated control plane, 14-tool MCP server (`@flagship/mcp`), React DevTools inspector (`@flagship/inspector`), and token-lean Track 04 CLI workflow engineered natively on self-hosted Flagsmith (`2.295.2`).
+
+Static replay: [toufiqfarhan0.github.io/flagsmith-hack](https://toufiqfarhan0.github.io/flagsmith-hack/) · Overview: `/welcome` · Workbench: `/` · Results: `/experiment` · Autopilot: `/autopilot` · Verified: `/verified`. Clone this repo and follow [For judges](#for-judges) or [Quick start](#quick-start) to start all Docker containers and local servers end to end.
+
 - **What it is:** A human-gated Flagsmith experimentation control plane, 14-tool MCP server (`@flagship/mcp`), React DevTools inspector (`@flagship/inspector`), and Track 04 CLI workflow built on self-hosted Flagsmith (`2.295.2`).
 - **Three differentiators:**
   1. **Guardrail overrides a Bayesian win — including sparse baselines:** When `checkout_error` (`not_increase`) spikes, FlagShip overrides positive conversion lift and routes Gate #2 back to `control`, using a two-proportion z-test fallback when `control` has `< 5` errors and upstream Flagsmith sets `inference` to `null`.
   2. **Verified running-experiment kill-switch finding:** Reproduced on Flagsmith `2.295.2`: while an experiment is running, `flagsmith flag disable` and `pause` keep serving treatment via the experiment segment override; only `complete` with `"control"` stops it.
-  3. **Clean-volume evidence on pinned `2.295.2`:** Every metric comes from wiped-volume Docker runs (`postgres:15.5-alpine`, pinned `2.295.2`) checked against committed JSON via `npm run sync-docs`.
+  3. **Wiped-volume evidence on pinned `2.295.2`:** `10/10` E2E paths passed on `2026-11-28` from a wiped volume against pinned Flagsmith `2.295.2` ([`latest-e2e.json`](docs/e2e-runs/latest-e2e.json), `postgres:15.5-alpine`), checked against committed JSON via `npm run sync-docs`.
 - **Main track focus:** Leads with **Track 02 (AI Agents & Feature Flags)** (primary), **Track 04 (`SKILL.md` workflow & rollback safety)**, and **Track 03 (Reusable packages built on self-hosted Flagsmith)**, alongside **Track 01** live storefront UI.
 - **Reproducible setup:** [`infra/docker-compose.yml`](infra/docker-compose.yml) and `npm run demo` are included so judges can reproduce the Flagsmith `2.295.2` + Postgres stack locally (`:5173`, `:4041`, `:8000`).
 - **Live replay:** `https://toufiqfarhan0.github.io/flagsmith-hack/` (available after push and enabling Pages; static replay of recorded run via `npm run build:pages`, not live).
-- **Evidence & simulated-cohort disclosure:** [`docs/e2e-runs/latest-e2e.json`](docs/e2e-runs/latest-e2e.json) and [`docs/e2e-runs/skill-token-benchmark.json`](docs/e2e-runs/skill-token-benchmark.json) run against real Docker Flagsmith containers (`2.295.2`) fed by a **deterministic simulated cohort (injected effect size via `@flagsmith/nodejs`)** plus live `@flagsmith/flagsmith` browser SDK events on `/`.
+- **Evidence & simulated-cohort disclosure:** [`docs/e2e-runs/latest-e2e.json`](docs/e2e-runs/latest-e2e.json) and [`docs/e2e-runs/skill-token-measure.json`](docs/e2e-runs/skill-token-measure.json) run against real Docker Flagsmith containers (`2.295.2`) fed by a **deterministic simulated cohort (injected effect size via `@flagsmith/nodejs`)** plus live `@flagsmith/flagsmith` browser SDK events on `/`.
 
-Workbench: `http://localhost:5173` · Autopilot: `http://localhost:5173/autopilot` · Verified Proof: `http://localhost:5173/verified` · Self-Hosted Flagsmith: `http://localhost:8000`
+Overview: `http://localhost:5173/welcome` · Workbench: `http://localhost:5173` · Hypothesis & Results: `http://localhost:5173/experiment` · Autopilot: `http://localhost:5173/autopilot` · Verified Proof: `http://localhost:5173/verified` · Self-Hosted Flagsmith: `http://localhost:8000`
 
-> **Verified Status:** Tested from wiped Docker volumes (`npm run infra:reset && npm run demo -- --prepare-only --seed`) on pinned Flagsmith `2.295.2`, passing **13/13 unit tests**, **14-tool `@flagship/mcp` stdio checks**, and **all 10 live Docker E2E paths** (Experiment `#2` `+159.2%` simulated lift / `99.86%` win prob; Experiment `#3` live `guardrail_tripped` rollback) plus live Experiment `#5` provisioned via **an MCP agent (Antigravity, model `gemini-4-hydrogen`)**. The injected effect size on `#2` is deliberately large so a 240-identity cohort clears Flagsmith's sample floors (`50` identities / `5` conversions per arm); it demonstrates the pipeline, not a real-world lift. Separate context/payload metrics (never blended; `o200k_base` per-run CLI output excludes reasoning): in Antigravity `transcript.jsonl`, the `7` live `@flagship/mcp` Experiment `#5` turns logged **`26,477` uncached input / `10,268` output tokens** (`279,506–301,129` cached context; Antigravity UI shows rolling quota % only; see [`MCP_AGENT_RUN.md`](docs/MCP_AGENT_RUN.md)); `SKILL.md` load cost is **`29` lines / `3,209` chars (`809` `o200k_base` tokens)** with `references/provision.md` at **`3,007` chars (`758` `o200k_base` tokens, loaded on demand)**; separately, **`77.5%` fewer CLI output tokens (`o200k_base`, `2,037` -> `459`, 5 stages)** via [`skill-token-measure.json`](docs/e2e-runs/skill-token-measure.json).
+> **Verified Status:** Verified end-to-end (`10/10` E2E paths passed on `2026-11-28` from a wiped volume against pinned Flagsmith `2.295.2`; latest run `Experiment #2` `+181.0%` simulated lift / `99.83%` win prob; `Experiment #3` live `guardrail_tripped` rollback), passing **13/13 unit tests**, **19/19 `npm run skill:verify` CLI lifecycle steps**, **14-tool `@flagship/mcp` `npm run smoke:consumer` checks**, Control Plane planner `gemini-3-flash-preview via the Gemini API (live-tested)`, and the dated `2026-11-28` MCP run via **MCP agent: Antigravity, model gemini-4-hydrogen** (experiment `#5` removed when the volume was reset for the final clean run). The injected effect size on `#2` is deliberately large so a 240-identity cohort clears Flagsmith's sample floors (`50` identities / `5` conversions per arm); it demonstrates the pipeline, not a real-world lift. Separate context/payload metrics (never blended; `o200k_base` per-run CLI output excludes reasoning): in Antigravity `transcript.jsonl`, the `7` live `@flagship/mcp` turns logged **`26,477` uncached input / `10,268` output tokens** (`279,506–301,129` cached context; Antigravity UI shows rolling quota % only; see [`MCP_AGENT_RUN.md`](docs/MCP_AGENT_RUN.md)); `SKILL.md` load cost is **`29` lines / `3,209` chars (`809` `o200k_base` tokens)** with `references/provision.md` at **`3,007` chars (`758` `o200k_base` tokens, loaded on demand)**; separately, **`74.6%` fewer CLI output tokens (`o200k_base`, `1,658` -> `421`, 5 stages, measured with `3` metrics)** via [`skill-token-measure.json`](docs/e2e-runs/skill-token-measure.json) (second data point: **`77.5%`**, `2,037` -> `459` `o200k_base` tokens in commit `79a9c9f`).
 
 ## Table of contents
 
 - [What it is](#what-it-is)
+- [Real-world problem and how FlagShip solves it](#real-world-problem-and-how-flagship-solves-it)
 - [Who it is for](#who-it-is-for)
+- [Real-world use cases](#real-world-use-cases)
+- [For judges](#for-judges)
 - [Track alignment](#track-alignment)
 - [Architecture choices and Flagsmith internals](#architecture-choices-and-flagsmith-internals)
 - [Important links and artifacts](#important-links-and-artifacts)
@@ -27,6 +36,7 @@ Workbench: `http://localhost:5173` · Autopilot: `http://localhost:5173/autopilo
 - [FlagShip verification](#flagship-verification)
   - [Judge the gate in 90 seconds](#judge-the-gate-in-90-seconds)
   - [The failure and guardrail FlagShip catches](#the-failure-and-guardrail-flagship-catches)
+  - [How this meets the brief](#how-this-meets-the-brief)
   - [How the live experiment and guardrail regression were produced](#how-the-live-experiment-and-guardrail-regression-were-produced)
   - [Honesty and limitations](#honesty-and-limitations)
 - [How it works](#how-it-works)
@@ -34,6 +44,7 @@ Workbench: `http://localhost:5173` · Autopilot: `http://localhost:5173/autopilo
   - [Experiment and HITL lifecycle](#experiment-and-hitl-lifecycle)
   - [Goal and Guardrail Bayesian decision engine](#goal-and-guardrail-bayesian-decision-engine)
   - [Stale-flag cleanup PR diff](#stale-flag-cleanup-pr-diff)
+  - [What happens when guardrails trip or Flagsmith rate-limits](#what-happens-when-guardrails-trip-or-flagsmith-rate-limits)
 - [Flagsmith in this application](#flagsmith-in-this-application)
   - [Surface and command map](#surface-and-command-map)
   - [Extended MCP server (`@flagship/mcp`)](#extended-mcp-server-flagshipmcp)
@@ -61,11 +72,29 @@ FlagShip builds reusable experimentation packages, human-in-the-loop safety gate
 - **Live Experiment Workbench ([`apps/web`](apps/web)):** **DevFlow Cloud Compute** checkout running `@flagsmith/flagsmith` (`^12.4.0`, installed `12.6.0`) and `@flagsmith/nodejs` (`^9.1.0`) against `checkout_estimator_flow`.
 - **Reproducible Demo Setup ([`infra/docker-compose.yml`](infra/docker-compose.yml), [`scripts/demo.mjs`](scripts/demo.mjs)):** Included so judges can reproduce pinned Flagsmith `2.295.2` (`EXPERIMENTATION_ENABLED=true`, Postgres 15.5, Task Processor), connect `flagsmith_database`, bind CLI v2, and run the seeded environment locally.
 
+## Real-world problem and how FlagShip solves it
+
+Feature flags decouple deploy from release, yet teams and AI coding agents routinely hit four real failure modes when running experiments in production:
+
+| Real-World Problem | What Goes Wrong in Practice | How FlagShip Solves It |
+| :--- | :--- | :--- |
+| **Unapproved AI / script mutations** | An agent or CI script edits feature percentages or completes an experiment directly, exposing unreviewed variants to users. | Every lifecycle action queues a preview plan + SDK diff (`pending`) and fails closed with `HTTP 403 APPROVAL_REQUIRED` in [`ApprovalRequiredError`](packages/flagship-mcp/src/approvals.ts#L83-L97) until Gate #1 or Gate #2 human sign-off. |
+| **Conversion lift hiding error spikes (including sparse `< 5` baselines)** | A checkout variant boosts conversions while spiking validation/payment errors; when `control` has `< 5` error events, upstream Flagsmith returns `inference: null`. | [`evaluateExperimentHealth`](packages/flagsmith-exp-client/src/evaluator.ts#L73-L153) combines Flagsmith Bayesian CIs with a two-proportion z-test fallback (`z >= 1.96`), flipping verdicts to `guardrail_tripped` -> `control`. |
+| **Kill-switch trap on running experiments** | Calling `flagsmith flag disable` or `POST .../pause/` on a running experiment leaves the active environment segment override serving treatment variants. | Enforces `POST .../complete/` with `{"rollout_decision":"control"}` as primary emergency rollback across [`@flagship/mcp`](packages/flagship-mcp) and [`SKILL.md`](.agents/skills/flagsmith-experiment-shipper/SKILL.md); reserves `flag disable` for post-complete kill switch. |
+| **Empty-key 0-exposure bug & CLI context bloat** | Multivariate options missing `key` log `0` exposures in Flagsmith, and raw REST/CLI JSON floods agent context (`1,658` `o200k_base` tokens across 5 steps, measured with `3` metrics). | Validates non-empty keyed variants (`ExperimentPlanInputSchema`) and compresses CLI JSON payloads via [`exp_compact.sh`](.agents/skills/flagsmith-experiment-shipper/scripts/exp_compact.sh) (`74.6%` fewer `o200k_base` CLI output tokens: `1,658 -> 421`, measured with `3` metrics; second data point `77.5%`, `2,037 -> 459`, commit `79a9c9f`). |
+
 ## Who it is for
 
 - **AI platform and agent engineering teams** using Flagsmith MCP / coding agents who require strict `403` human approval checkpoints and automated error rollbacks before any rollout reaches users.
 - **Product and SRE teams** self-hosting Flagsmith with PostgreSQL who want reusable `@flagship/exp-client`, `@flagship/mcp`, `<FlagShipInspector />`, and stale-flag cleanup tooling.
 - **Hackathon evaluators** who want reproducible clean-volume evidence on pinned `2.295.2` via `infra/docker-compose.yml`.
+
+## Real-world use cases
+
+1. **Self-serve SaaS pricing & checkout optimization (Track 01):** Test an interactive workload-to-cost calculator (`interactive_estimator`) against fixed pricing cards (`static_tiers`) on **DevFlow Cloud Compute**, tracking `$flag_exposure` + `checkout_completed` revenue while guarding `checkout_error`.
+2. **Human-gated MCP release copilot (Track 02):** Connect Claude Code, Cursor, or Antigravity to `@flagship/mcp` (`.mcp.json`) so agents draft Flagsmith features, metrics, and React SDK diffs, pause at `403 APPROVAL_REQUIRED` for engineering approval, and output stale-flag removal patches ([`cleanup-pr.diff`](docs/e2e-runs/cleanup-pr.diff)) when winners graduate.
+3. **Low-volume checkout / infrastructure guardrail protection (Track 02/03):** Catch early error spikes when control baseline errors are sparse (`0–4` events) before high conversion variance ships an unstable variant.
+4. **Token-efficient Flagsmith DevOps automation (Track 04):** Run environment bootstrap, idempotent preflight checks, Bayesian evaluation, safe `complete("control")` rollback, and archival from the CLI via [`flagsmith-experiment-shipper`](.agents/skills/flagsmith-experiment-shipper/SKILL.md) with `npm run skill:verify`.
 
 ## Track alignment
 
@@ -73,8 +102,8 @@ FlagShip leads with **Track 02** (primary), **Track 04**, and **Track 03** clean
 
 | Track | Alignment | How FlagShip Delivers | Primary Source |
 | :--- | :--- | :--- | :--- |
-| **Track 02: AI Agents & Feature Flags** (Primary) | **Guardrails override Bayesian wins, and unapproved writes fail closed.** Proposes keyed flags, metrics & SDK diffs, enforces `HTTP 403 APPROVAL_REQUIRED`, evaluates sparse `< 5`-error baselines via z-test fallback, and ships `#2` / rolls `#3` back to `control` | `@flagship/control-plane` + 14-tool `@flagship/mcp` (`propose_*` -> human `approval_id` -> `execute_*`) + clean-volume JSON evidence | [`apps/control-plane`](apps/control-plane), [`packages/flagship-mcp`](packages/flagship-mcp) |
-| **Track 04: Flagsmith Agent Skills** | `skills-ref`-validated `SKILL.md` (`29` lines, `3,209` chars / `809` `o200k_base` tokens; `provision.md` `3,007` chars / `758` `o200k_base` on demand), `npm run skill:verify` full CLI lifecycle check, and verified `complete(control)` vs `flag disable`/`pause` kill-switch rule. Separate figures (`o200k_base` CLI output vs Antigravity `transcript.jsonl`): `26,477` uncached input / `10,268` output tokens across `7` MCP turns + **77.5% fewer CLI output tokens (`o200k_base`, `2,037` -> `459`, 5 stages)** | `flagsmith-experiment-shipper` + `exp_compact.sh` + `skill:verify` | [`.agents/skills/flagsmith-experiment-shipper`](.agents/skills/flagsmith-experiment-shipper), [`docs/e2e-runs/skill-token-measure.json`](docs/e2e-runs/skill-token-measure.json) |
+| **Track 02: AI Agents & Feature Flags** (Primary) | **Guardrails override Bayesian wins, and unapproved writes fail closed.** Proposes keyed flags, metrics & SDK diffs, enforces `HTTP 403 APPROVAL_REQUIRED`, evaluates sparse `< 5`-error baselines via z-test fallback, and ships `#2` / rolls `#3` back to `control` | `@flagship/control-plane` + 14-tool `@flagship/mcp` (`propose_*` -> human `approval_id` -> `execute_*`) + wiped-volume JSON evidence | [`apps/control-plane`](apps/control-plane), [`packages/flagship-mcp`](packages/flagship-mcp) |
+| **Track 04: Flagsmith Agent Skills** | `skills-ref`-validated `SKILL.md` (`29` lines, `3,209` chars / `809` `o200k_base` tokens; `provision.md` `3,007` chars / `758` `o200k_base` on demand), `npm run skill:verify` full CLI lifecycle check (`19/19`), and verified `complete(control)` vs `flag disable`/`pause` kill-switch rule. Separate figures (`o200k_base` CLI output vs Antigravity `transcript.jsonl`): `26,477` uncached input / `10,268` output tokens across `7` MCP turns (recorded on `2026-11-28`, removed on volume reset) + **74.6% fewer CLI output tokens (`o200k_base`, `1,658 -> 421`, 5 stages, measured with `3` metrics; earlier `77.5%`, `2,037 -> 459` in commit `79a9c9f`)** | `flagsmith-experiment-shipper` + `exp_compact.sh` + `skill:verify` | [`.agents/skills/flagsmith-experiment-shipper`](.agents/skills/flagsmith-experiment-shipper), [`docs/e2e-runs/skill-token-measure.json`](docs/e2e-runs/skill-token-measure.json) |
 | **Track 03: Build on Open Source Flagsmith** | **Uses the official Flagsmith CLI v2 wherever it has the verb, and REST where it doesn't (the experiment lifecycle).** Reusable `@flagship/mcp`, `<FlagShipInspector />`, `@flagship/exp-client`, and guardrail evaluator built on self-hosted Flagsmith `2.295.2`; `infra/docker-compose.yml` is included so judges can reproduce the demo | `@flagship/mcp`, `<FlagShipInspector />`, `@flagship/exp-client`, [`infra/`](infra/) | [`packages/flagship-mcp`](packages/flagship-mcp), [`packages/flagship-inspector`](packages/flagship-inspector) |
 | **Track 01: Test Something Real** (Workbench) | Keyed multivariate flag (`checkout_estimator_flow`), real SDK `$flag_exposure` + `checkout_completed` + `checkout_error` | **DevFlow Checkout** live React SDK + deterministic 240-identity simulated cohorts | [`apps/web`](apps/web), [`scripts/simulate_traffic.mjs`](scripts/simulate_traffic.mjs) |
 
@@ -120,13 +149,13 @@ Building directly against `Flagsmith/flagsmith` (`api/experimentation/`, tag `v2
 | :--- | :--- | :--- |
 | **Root MCP Config** | Zero-secret stdio MCP config (auto-loads `.env.local`) for Claude Code / Cursor (see `MCP_AGENT_RUN.md` for Antigravity `cmd /c` launcher) | [`.mcp.json`](.mcp.json) |
 | **MCP Agent Demo Run Kit** | Pre-run checklist, NEW-flag MCP prompt, Antigravity `cmd /c` snippet, `npm run approve`, and measured telemetry (`gemini-4-hydrogen`) | [`docs/MCP_AGENT_RUN.md`](docs/MCP_AGENT_RUN.md) |
-| **Submission, Script & Sync** | Track 01–04 blurbs, reconciled 2:30 script, video kit (`narration.txt` / `captions.srt`) & sync checker | [`docs/SUBMISSION.md`](docs/SUBMISSION.md) · [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) · [`docs/VIDEO_KIT.md`](docs/VIDEO_KIT.md) · [`scripts/sync_docs.mjs`](scripts/sync_docs.mjs) |
+| **Submission, Script & Sync** | Track 01–04 blurbs, copy-paste form fields, reconciled 2:30 script, video kit (`narration.txt` / `captions.srt`) & sync checker | [`docs/SUBMISSION.md`](docs/SUBMISSION.md) · [`docs/SUBMISSION_FORM.md`](docs/SUBMISSION_FORM.md) · [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) · [`docs/VIDEO_KIT.md`](docs/VIDEO_KIT.md) · [`scripts/sync_docs.mjs`](scripts/sync_docs.mjs) |
 | **Self-Hosted Docker Stack** | Pinned Flagsmith `2.295.2` (`8000` / `8001`) + Postgres `15.5-alpine` | [`infra/docker-compose.yml`](infra/docker-compose.yml) |
 | **Extended MCP Server** | Standalone 14-tool MCP package + ClickHouse/Postgres install docs | [`packages/flagship-mcp/README.md`](packages/flagship-mcp/README.md) |
 | **Agent Autonomy Policy** | 14-tool read/mutating audit, `APPROVAL_REQUIRED` boundaries & throttle rules | [`docs/AGENT_AUTONOMY.md`](docs/AGENT_AUTONOMY.md) |
 | **React Inspector Plugin** | Standalone `<FlagShipInspector />` DevTools package + install docs | [`packages/flagship-inspector/README.md`](packages/flagship-inspector/README.md) |
 | **Track 04 Agent Skill** | Spec-compliant `SKILL.md` (`29` lines, `3,209` chars) + `provision.md` (`3,007` chars) + `exp_compact.sh` | [`.agents/skills/flagsmith-experiment-shipper/SKILL.md`](.agents/skills/flagsmith-experiment-shipper/SKILL.md) |
-| **Live E2E & Token Proof** | 10-path live E2E JSON, 5-stage CLI proxy JSON & cleanup diff | [`docs/e2e-runs/latest-e2e.json`](docs/e2e-runs/latest-e2e.json) · [`skill-token-benchmark.json`](docs/e2e-runs/skill-token-benchmark.json) · [`cleanup-pr.diff`](docs/e2e-runs/cleanup-pr.diff) |
+| **Live E2E & Token Proof** | 10-path live E2E JSON, 5-stage CLI proxy & `o200k_base` JSONs & cleanup diff | [`docs/e2e-runs/latest-e2e.json`](docs/e2e-runs/latest-e2e.json) · [`skill-token-measure.json`](docs/e2e-runs/skill-token-measure.json) · [`skill-token-benchmark.json`](docs/e2e-runs/skill-token-benchmark.json) · [`cleanup-pr.diff`](docs/e2e-runs/cleanup-pr.diff) |
 
 ## Built with and AI disclosure
 
@@ -140,15 +169,19 @@ In accordance with **Toggle Wars Rule 07**, AI coding assistance (**Antigravity*
 | **PostgreSQL 15.5** | Flagsmith backing store (`postgres:15.5-alpine`) + Flagsmith Database Experimentation warehouse (`flagsmith_database`) |
 | **Model Context Protocol SDK** | `@modelcontextprotocol/sdk` powering the 14-tool `@flagship/mcp` server over stdio |
 | **Express + TypeScript + Zod** | `@flagship/control-plane` API, approval ledger, Bayesian + guardrail evaluator (port **4041**) |
-| **Vite + React + Lucide** | `@flagship/web` Checkout Workbench (`/`), Autopilot (`/autopilot`), and Verified Proof (`/verified`) UI (port **5173**), proxying `/api/control` -> `:4041` |
+| **Vite + React + Motion** | `@flagship/web` (`Newsreader`, `Geist`, `JetBrains Mono`) serving Checkout (`/`), Results (`/experiment`), Autopilot (`/autopilot`), Verified (`/verified`), and Overview (`/welcome`) on port **5173**, proxying `/api/control` -> `:4041` |
 | **Gemini / Anthropic / OpenAI** | Hypothesis planner: tested live with Gemini (`gemini-3-flash-preview` in E2E); Claude/OpenAI adapters present in [`planner.ts`](apps/control-plane/src/planner.ts#L113-L157) (not live-tested); `deterministic-ast` offline fallback |
 
 ## Prerequisites
 
 - **Node.js 22+** (or 20.19+) and **npm 10+**
-- **Docker** with **Docker Compose v2** (ports `8000` and `8001` free)
+- **Docker** with **Docker Compose v2** (ports `8000` and `8001` free; only needed for local live runs, not Tier A `npm test`)
 - **Ports free:** `8000` (Flagsmith UI & API), `8001` (Flagsmith Task Processor), `4041` (FlagShip Control Plane), `5173` (FlagShip Web UI)
-- **Flagsmith CLI v2** (`npm run bootstrap` locates or installs v2 and configures `flagsmith.json`)
+- **Flagsmith CLI v2 (`flagsmith` or `flagsmith-cli`)** — required for `npm run test:e2e` Step 9 and `npm run skill:verify` (`bootstrap` detects an installed binary on `PATH`/`~/go/bin` and writes `flagsmith.json`, it does not install it):
+  - macOS / Homebrew: `brew install Flagsmith/tap/flagsmith`
+  - Go: `go install github.com/Flagsmith/flagsmith-cli/v2@latest`
+  - Windows PowerShell: `irm https://raw.githubusercontent.com/Flagsmith/flagsmith-cli/main/install.ps1 | iex`
+- **`bash` and `jq`** — required for `exp_compact.sh` (`npm run skill:verify`; built into macOS/Linux, Git Bash + `jq` on Windows)
 - **Optional:** `GEMINI_API_KEY` (live-tested), `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` (adapters present, not live-tested), or unset for `deterministic-ast` fallback
 
 Copy [`env.example`](env.example) to `.env.local` or let `npm run demo` generate `.env.local` and `infra/flagsmith.env` automatically. **Never commit `.env.local`, `infra/flagsmith.env`, `.flagship-state.json`, or `flagsmith.json`.**
@@ -165,7 +198,9 @@ npm run demo
 
 Once running:
 
+- System Overview & Operational Doctrine: `http://localhost:5173/welcome`
 - Checkout Workbench (Live Browser SDK): `http://localhost:5173`
+- Hypothesis & Results (Bayesian Proof): `http://localhost:5173/experiment`
 - HITL Autopilot & Guardrails (Track 02): `http://localhost:5173/autopilot`
 - Judge Scorecard & E2E Evidence (Verified): `http://localhost:5173/verified`
 - Control Plane Health API: `http://localhost:4041/health`
@@ -192,6 +227,46 @@ npm run sync-docs
 npm run test:e2e
 ```
 
+## For judges
+
+You can evaluate FlagShip at three depths depending on how much time and local tooling you want to run:
+
+### 1. Instant inspection (0 setup — browser only)
+- **Live static replay:** Open [`https://toufiqfarhan0.github.io/flagsmith-hack/`](https://toufiqfarhan0.github.io/flagsmith-hack/) and inspect all five views: `/` (**Checkout Workbench**), `/experiment` (**Hypothesis & Results**), `/autopilot` (**Autopilot & Guardrails**), `/verified` (**Verified Proof**), and `/welcome` (**Overview**). A top banner explicitly labels the replay state (`Static replay of a recorded run on self-hosted Flagsmith 2.295.2 - not live`), and zero secrets exist in the static bundle.
+
+### 2. Fast offline & package verification (`~30 seconds`, Node 20+ only, no Docker)
+```bash
+npm install
+npm run build                  # Compiles all 5 workspace packages & apps
+npm test                       # 13/13 unit & Track 04 skill contract tests
+npm run smoke:consumer         # Packs npm tarballs, installs into isolated temp dir & verifies 14 MCP tools
+npm run sync-docs              # Proves README.md, SUBMISSION.md & DEMO_SCRIPT.md match committed JSON (0 mismatches)
+```
+
+### 3. Full live Docker + all servers + 10-path E2E (`~2 minutes`)
+Verify the full stack running locally across **all 5 services**:
+
+| Service | Command / Container | Port | Health Check |
+| :--- | :--- | :--- | :--- |
+| **PostgreSQL 15.5** | `flagship_flagsmith_postgres` (`infra/docker-compose.yml`) | `5432` (internal) | `pg_isready` (`docker ps`) |
+| **Flagsmith Engine (`2.295.2`)** | `infra-flagsmith-1` | `8000` | `http://localhost:8000/health/liveness/` (`200`) |
+| **Flagsmith Task Processor** | `infra-flagsmith-task-processor-1` | `8001` | Evaluates exposures & Bayesian stats |
+| **FlagShip Control Plane** | `@flagship/control-plane` (`npm run dev`) | `4041` | `http://localhost:4041/health` (`200`) |
+| **FlagShip Web UI** | `@flagship/web` (`npm run dev`) | `5173` | `http://localhost:5173/` (`200`) |
+
+```bash
+# Terminal 1 — Build packages, start all Docker containers (:8000/:8001/Postgres), bootstrap keys/warehouse, seed, and launch :4041 + :5173
+npm install
+npm run build
+npm run demo -- --seed
+
+# Terminal 2 — Confirm every server responds, then run the 10-path live E2E & 19-step Track 04 CLI lifecycle check
+curl -s http://localhost:8000/health/liveness/
+curl -s http://localhost:4041/health
+npm run test:e2e -- --no-write     # Runs all 10 live paths (keep --no-write to preserve synced #2/#3 docs)
+npm run skill:verify               # 19-step throwaway CLI lifecycle verification (requires flagsmith CLI v2, bash, jq)
+```
+
 ## FlagShip verification
 
 FlagShip verifies the safety and experimentation pipeline across three real layers:
@@ -211,19 +286,21 @@ Five metrics, all verified directly from this repository (`docs/e2e-runs/latest-
 | Metric | Verified Value | What It Proves |
 | :--- | :--- | :--- |
 | **13 / 13** | Unit & contract tests passing | Keyed variants, 4 HITL approval gates, Bayesian + sparse-baseline guardrail logic, Track 04 skill safety |
-| **10 / 10** | Live Docker Flagsmith E2E paths | Clean-volume warehouse (`2.295.2`), `gemini` plan + 403 block, Winner Rollout (`#2`), Guardrail Rollback (`#3`), MCP stdio, Vite proxy |
-| **+159.2% / 99.86%** | Simulated cohort Bayesian result (Exp `#2`) | `20.4% -> 52.8%` conversion rate across 240 simulated identities (`335` events, `0` quarantined). The injected effect size is deliberately large so a 240-identity cohort clears Flagsmith's sample floors (`50` identities / `5` conversions per arm); it demonstrates the pipeline, not a real-world lift. |
-| **403 -> Rollback** | Unapproved write block + live guardrail trip (`#3`) | Agents cannot write without human `approval_id`; `aggressive_prefetch` (`19.4% -> 31.0%` conv, `+60.3%`) spiked errors (`4.0% -> 23.3%`, `+477.2%`) -> `guardrail_tripped` -> `control` |
-| **MCP session (`gemini-4-hydrogen`): `26,477` in / `10,268` out** · **77.5% fewer CLI output tokens (`o200k_base`, `2,037 -> 459`, 5 stages)** | Live MCP run + CLI output payload + skill size | Separate figures (never blended): `7` live `@flagship/mcp` turns in [`MCP_AGENT_RUN.md`](docs/MCP_AGENT_RUN.md) logged `26,477` uncached input / `10,268` output tokens (`279,506–301,129` cached context); `SKILL.md` load cost `3,209` chars (`809` `o200k_base`), `provision.md` `3,007` chars (`758` on demand); 5-step `exp_compact.sh`: `2,037 -> 459` `o200k_base` tokens ([methodology](#methodology)) |
+| **10 / 10** | Live Docker Flagsmith E2E paths | `10/10` E2E paths passed on `2026-11-28` from a wiped volume against pinned Flagsmith `2.295.2`, `deterministic-ast` / `gemini` plan + 403 block, Winner Rollout (`#2`), Guardrail Rollback (`#3`), MCP stdio, Vite proxy |
+| **+181.0% / 99.83%** | Simulated cohort Bayesian result (Exp `#2`) | `17.5% -> 49.2%` conversion rate across 240 simulated identities (`326` events, `0` quarantined). The injected effect size is deliberately large so a 240-identity cohort clears Flagsmith's sample floors (`50` identities / `5` conversions per arm); it demonstrates the pipeline, not a real-world lift. |
+| **403 -> Rollback** | Unapproved write block + live guardrail trip (`#3`) | Agents cannot write without human `approval_id`; `aggressive_prefetch` (`19.8% -> 29.4%` conv, `+48.3%`) spiked errors (`7.4% -> 26.1%`, `+250.2%`) -> `guardrail_tripped` -> `control` |
+| **`MCP agent: Antigravity, model gemini-4-hydrogen`: `26,477` in / `10,268` out** · **74.6% fewer CLI output tokens (`o200k_base`, `1,658 -> 421`, 3 metrics)** | Dated MCP run (`2026-11-28`) + CLI output payload + skill size | Separate figures (never blended): `7` live `@flagship/mcp` turns in [`MCP_AGENT_RUN.md`](docs/MCP_AGENT_RUN.md) logged `26,477` uncached input / `10,268` output tokens (`279,506–301,129` cached context; removed when volume reset); `SKILL.md` load cost `3,209` chars (`809` `o200k_base`), `provision.md` `3,007` chars (`758` on demand); 5-step `exp_compact.sh`: `1,658 -> 421` `o200k_base` tokens (`74.6%`, measured with `3` metrics; earlier `77.5%`, `2,037 -> 459` in commit `79a9c9f`; [methodology](#methodology)) |
 
 Reproduce from a clean machine or clean Docker volume:
 
 ```bash
+npm run build                                                   # Compile all workspace packages
 npm run infra:reset && npm run demo -- --prepare-only --seed   # Clean volume -> bootstrap -> seed Gate #2 proposal
 npm test                                                        # 13/13 unit & Track 04 spec checks
-npm run dev                                                     # Start Control Plane (:4041) & Vite UI (:5173)
-npm run test:e2e                                                # Run all 10 live paths & write docs/e2e-runs/*.json
-npm run sync-docs                                               # Check docs match frozen JSON artifacts
+npm run dev                                                     # In terminal 1: Control Plane (:4041) & Vite UI (:5173)
+npm run test:e2e -- --no-write                                  # In terminal 2: all 10 live paths without overwriting frozen JSON
+npm run skill:verify                                            # 19-step throwaway CLI lifecycle verification
+npm run sync-docs                                               # Verify docs match committed JSON artifacts (0 mismatches)
 ```
 
 ### The failure and guardrail FlagShip catches
@@ -233,10 +310,10 @@ Everything below comes directly from live runs against pinned local Docker Flags
 ```text
 BLOCKED — HITL Guard & Guardrail Harm Override
 
-  Gate #1 (Unapproved Plan Execute)      HTTP 403 APPROVAL_REQUIRED  (Flagsmith untouched, plannerMode=gemini)
+  Gate #1 (Unapproved Plan Execute)      HTTP 403 APPROVAL_REQUIRED  (Flagsmith untouched)
   Experiment #3 (Guardrail Probe)        feature = checkout_guardrail_probe
-  Conversion Rate (checkout_completed)   control=19.4% (24/124) | aggressive_prefetch=31.0% (36/116) (+60.3%, 94.9% win prob)
-  Error Rate (checkout_error guardrail)  control=4.0% (5/124)   | aggressive_prefetch=23.3% (27/116) (+477.2% spike, not_increase)
+  Conversion Rate (checkout_completed)   control=19.8% (24/121) | aggressive_prefetch=29.4% (35/119) (+48.3%, 91.9% win prob)
+  Error Rate (checkout_error guardrail)  control=7.4% (9/121)   | aggressive_prefetch=26.1% (31/119) (+250.2% spike, not_increase)
   Bayesian Verdict                       guardrail_tripped -> recommend "control"
   Post-Rollback Fresh SDK Check          safe_baseline (100% rollback verified)
 ```
@@ -245,8 +322,8 @@ BLOCKED — HITL Guard & Guardrail Harm Override
 VERIFIED — Experiment #2 Winner Shipped After Human Approval
 
   Experiment #2                          feature = checkout_estimator_flow (simulated 240-identity cohort)
-  Cohorts Simulated (@flagsmith/node)    control=20.4% (23/113, 1 err, $2277) | interactive_estimator=52.8% (67/127, 4 err, $9983)
-  Bayesian Inference (Flagsmith)         lift = +159.2% | 95% CI = [+55.0%, +263.4%] | win_prob = 99.86%
+  Cohorts Simulated (@flagsmith/node)    control=17.5% (21/120, 5 err, $2079) | interactive_estimator=49.2% (59/120, 1 err, $8791)
+  Bayesian Inference (Flagsmith)         lift = +181.0% | 95% CI = [+59.9%, +302.0%] | win_prob = 99.83%
   Guardrail Metric                       guardrailClean = true | quarantinedIdentities = 0
   Gate #2 Completion Decision            rollout_decision = variant (100% winner verified across 5 fresh IDs)
   Stale-Flag Cleanup Diff                generated against apps/web/src/components/CheckoutLab.tsx
@@ -254,21 +331,30 @@ VERIFIED — Experiment #2 Winner Shipped After Human Approval
 
 **Read those two blocks in order:**
 
-**Blocked is two hard safety stops.** Executing a proposed plan without human sign-off raises `ApprovalRequiredError` (`HTTP 403`) before touching Flagsmith. And on Experiment `#3`, `aggressive_prefetch` showed a higher conversion rate (`31.0%` vs `19.4%`, `+60.3%` lift), while the error rate jumped from `4.0%` to `23.3%` (`+477.2%`). FlagShip's guardrail tripped `guardrail_tripped`, routing the recommendation to `rollout_decision: "control"` and verifying `safe_baseline` afterward.
+**Blocked is two hard safety stops.** Executing a proposed plan without human sign-off raises `ApprovalRequiredError` (`HTTP 403`) before touching Flagsmith. And on Experiment `#3`, `aggressive_prefetch` showed a higher conversion rate (`29.4%` vs `19.8%`, `+48.3%` lift), while the error rate jumped from `7.4%` to `26.1%` (`+250.2%`). FlagShip's guardrail tripped `guardrail_tripped`, routing the recommendation to `rollout_decision: "control"` and verifying `safe_baseline` afterward.
 
-**Verified is the guarded rollout on Experiment `#2`.** Using a simulated 240-identity cohort (`enableEvents: true`, `335` ingested events), `checkout_estimator_flow` cleared sample floors (`>= 50` identities, `>= 5` conversions per arm), kept `guardrailClean: true`, hit `99.86%` win probability (`95% CI [+55.0%, +263.4%]`), required Gate #2 approval, and generated [`docs/e2e-runs/cleanup-pr.diff`](docs/e2e-runs/cleanup-pr.diff).
+**Verified is the guarded rollout on Experiment `#2`.** Using a simulated 240-identity cohort (`enableEvents: true`, `326` ingested events), `checkout_estimator_flow` cleared sample floors (`>= 50` identities, `>= 5` conversions per arm), kept `guardrailClean: true`, hit `99.83%` win probability (`95% CI [+59.9%, +302.0%]`), required Gate #2 approval, and generated [`docs/e2e-runs/cleanup-pr.diff`](docs/e2e-runs/cleanup-pr.diff).
+
+### How this meets the brief
+
+Toggle Wars evaluates **Use of Flagsmith**, **Impact**, **Creativity**, and **Demo quality** alongside Tracks `02`, `04`, `03`, and `01`:
+
+- **Use of Flagsmith (Track 01 + engine depth):** Self-hosted Flagsmith `2.295.2` (`EXPERIMENTATION_ENABLED=true`, Postgres `flagsmith_database`) evaluates keyed multivariate flags (`checkout_estimator_flow`, `checkout_guardrail_probe`), ingests real `@flagsmith/flagsmith` and `@flagsmith/nodejs` `$flag_exposure` + conversion/error events via `/api/`, computes Bayesian credible intervals, and ships winners on the same flag.
+- **Safety & Guardrails (Track 02):** Dual human gates enforce `HTTP 403 APPROVAL_REQUIRED` before any Flagsmith mutation across both HTTP Control Plane and 14-tool `@flagship/mcp` stdio server, while `evaluateExperimentHealth` pairs Bayesian harm checks with a sparse `< 5`-error two-proportion z-test fallback (`z >= 1.96`).
+- **Reusable Open Source & Reproducibility (Track 03):** Ships MIT packages (`@flagship/mcp`, `@flagship/exp-client`, `@flagship/inspector`) tested from packed `.tgz` tarballs (`npm run smoke:consumer`), plus `infra/docker-compose.yml` (`npm run demo`) and live [`/verified`](apps/web/src/components/VerifiedView.tsx) scorecard.
+- **Agent CLI Efficiency & Rollback Finding (Track 04):** [`flagsmith-experiment-shipper`](.agents/skills/flagsmith-experiment-shipper/SKILL.md) encodes the verified Flagsmith `2.295.2` segment-override rollback rule (`complete` `"control"` vs `flag disable`/`pause`) and compresses CLI JSON (`74.6%` fewer `o200k_base` output tokens, measured with `3` metrics).
 
 ### How the live experiment and guardrail regression were produced
 
-- **Clean-volume Docker verification:** Verified from wiped Docker volumes (`npm run infra:reset && npm run demo -- --prepare-only --seed`) against pinned `docker.flagsmith.com/flagsmith/flagsmith:2.295.2` + `postgres:15.5-alpine` and across all 10 live paths of `npm run test:e2e` (`Experiment #2` + `Experiment #3`).
+- **Live Docker verification:** Verified against pinned `docker.flagsmith.com/flagsmith/flagsmith:2.295.2` + `postgres:15.5-alpine` containers (`10/10` E2E paths passed on `2026-11-28` from a wiped volume via `npm run infra:reset && npm run demo -- --prepare-only --seed`, `Experiment #2` + `Experiment #3`) plus `19/19` CLI steps in `npm run skill:verify`.
 - **Deterministic simulated cohorts (explicitly labeled):** [`runSdkTrafficSimulation`](apps/control-plane/src/simulator.ts#L39) hashes identity IDs deterministically via SHA-256 with a deliberately large injected effect size to exercise real `@flagsmith/nodejs` flag evaluation and Postgres ingestion cleanly. All Bayesian numbers above come from those deterministic simulated cohorts; real interactive visitor events also fire on `/` via `@flagsmith/flagsmith@12.6.0`.
 
 ### Honesty and limitations
 
 - **What we learned (running-experiment rollback):** Reproduced on a throwaway flag on Flagsmith `2.295.2`: during a running experiment, `flagsmith flag disable` (exits `0`, sets base `State: off`) and `pause` both do **not** stop serving the variant (`SPLIT` continues serving it via the experiment segment override); only `POST .../complete/` with `{"rollout_decision":"control"}` stops serving it. No claims beyond that test.
-- **Simulated cohort lift:** Reported conversion lift (`+159.2%`, `99.86%` win prob) reflects a deterministic simulated cohort with a deliberately large injected effect size so a 240-identity cohort clears Flagsmith's sample floors (`50` identities / `5` conversions per arm); it demonstrates the pipeline, not a real-world lift.
-- **Planner adapters & Chrome UI:** Tested live with Gemini (`gemini-3-flash-preview`) during E2E Gate #1 (`plannerMode: "gemini"`); Claude and OpenAI adapters exist in [`planner.ts`](apps/control-plane/src/planner.ts#L113-L157) (not live-tested); `deterministic-ast` acts as offline fallback when unkeyed. Live Vite routes & proxy endpoints were verified via HTTP in Path 10 (`liveUiProxyVerified: true`).
-- **Live `@flagship/mcp` run (`an MCP agent (Antigravity, model gemini-4-hydrogen)`):** Documented in [`docs/MCP_AGENT_RUN.md`](docs/MCP_AGENT_RUN.md) and [`docs/claude-code-transcript-2026-11-28-redacted.md`](docs/claude-code-transcript-2026-11-28-redacted.md) (provisioned `claude_mcp_checkout_cta` -> `APPROVAL_REQUIRED` -> Human Approve -> Experiment `#5` `running`). Antigravity UI exposes rolling quota % rather than dollar `/cost`; per-turn telemetry comes from `transcript.jsonl` (`26,477` uncached input, `10,268` output, `279,506–301,129` cache reads across the `7` live turns in an ongoing session).
+- **Simulated cohort lift:** Reported conversion lift (`+181.0%`, `99.83%` win prob) reflects a deterministic simulated cohort with a deliberately large injected effect size so a 240-identity cohort clears Flagsmith's sample floors (`50` identities / `5` conversions per arm); it demonstrates the pipeline, not a real-world lift.
+- **Planner adapters & Chrome UI:** Control Plane planner: `gemini-3-flash-preview via the Gemini API (live-tested)` (Anthropic and OpenAI adapters exist in [`planner.ts`](apps/control-plane/src/planner.ts#L113-L157), not live-tested; `deterministic-ast` acts as offline fallback when unkeyed). Live Vite routes & proxy endpoints were verified via HTTP in Path 10 (`liveUiProxyVerified: true`) and headless Chromium UI checks across all 5 routes (`/welcome`, `/`, `/experiment`, `/autopilot`, `/verified`).
+- **Dated `@flagship/mcp` run (`MCP agent: Antigravity, model gemini-4-hydrogen`):** Recorded on `2026-11-28` in [`docs/MCP_AGENT_RUN.md`](docs/MCP_AGENT_RUN.md) and [`docs/claude-code-transcript-2026-11-28-redacted.md`](docs/claude-code-transcript-2026-11-28-redacted.md) (provisioned `claude_mcp_checkout_cta` -> `APPROVAL_REQUIRED` -> Human Approve -> Experiment `#5` `running`; that experiment was removed when the volume was reset for the final clean run). Antigravity UI exposes rolling quota % rather than dollar `/cost`; per-turn telemetry comes from `transcript.jsonl` (`26,477` uncached input, `10,268` output, `279,506–301,129` cache reads across the `7` live turns).
 - **Upstream Flagsmith `srm_p_value` is `null` with rollout overrides:** On fresh experiments, Flagsmith returns `"srmPValue": null` in [`latest-e2e.json`](docs/e2e-runs/latest-e2e.json) (`TODO` in upstream `Flagsmith/flagsmith` `services.py`). FlagShip renders `N/A` transparently while flagging `srm_warning` whenever upstream supplies `srm_p_value < 0.01`.
 - **5-minute Flagsmith refresh throttle (`HTTP 429`):** [`FlagsmithExpClient`](packages/flagsmith-exp-client/src/client.ts#L312-L340) handles Flagsmith's `300s` refresh rate limit cleanly (`{ accepted: false, throttled: true }`).
 
@@ -318,6 +404,13 @@ Constants mirror upstream `Flagsmith/flagsmith/api/experimentation/constants.py`
 
 Once completed on `variant` ([`docs/e2e-runs/cleanup-pr.diff`](docs/e2e-runs/cleanup-pr.diff)), [`generateStaleFlagCleanupDiff`](apps/control-plane/src/cleanup.ts) outputs the unified patch for [`CheckoutLab.tsx`](apps/web/src/components/CheckoutLab.tsx#L72-L96) plus archival CLI command (`flagsmith feature update checkout_estimator_flow --archive`).
 
+### What happens when guardrails trip or Flagsmith rate-limits
+
+- **Unapproved write attempts (`403 APPROVAL_REQUIRED`):** Both Control Plane endpoints and `@flagship/mcp` mutating tools fail closed via [`ApprovalRequiredError`](packages/flagship-mcp/src/approvals.ts#L83-L97) before any Flagsmith REST call runs.
+- **Guardrail spike on winning conversion (`guardrail_tripped`):** When `checkout_error` rises materially (`>= 85%` Bayesian harm probability or sparse `< 5`-error z-test `z >= 1.96`), FlagShip blocks winner promotion and proposes `complete` with `rollout_decision: "control"` — removing the Flagsmith segment override rather than calling `flag disable` or `pause`.
+- **Sample floors & SRM mismatch:** Under `50` identities or `5` conversions per arm -> `collecting_data` (`recommendedDecision: null`). When `totalExposures >= 100` and `srm_p_value < 0.01` -> `srm_warning` halts rollout proposals.
+- **Flagsmith 5-minute refresh cooldown (`HTTP 429`):** [`refreshExposures` / `refreshResults`](packages/flagsmith-exp-client/src/client.ts#L312-L340) catch `429` cleanly and return `{ accepted: false, throttled: true }`, letting `/autopilot` and MCP diagnose tools inspect computed results without failing.
+
 ## Flagsmith in this application
 
 ### Surface and command map
@@ -366,24 +459,24 @@ Located at [`.agents/skills/flagsmith-experiment-shipper/`](.agents/skills/flags
 
 - Covers the entire lifecycle via CLI only: `exp_compact.sh` preflight & conditional warehouse check (`features`, `metrics`) -> `flagsmith feature create` + `feature variant add` + `feature get` -> `flagsmith api .../experiment-metrics/ -X POST --input -` -> `flagsmith api .../experiments/ -X POST --input -` -> fill `<EXP_ID>` in rollback before `start/` -> `exp_compact.sh eval` -> `complete/` -> `exp_compact.sh verify` -> `flagsmith feature update --archive`.
 - Enforces verified **primary rollback** (`complete` with `{"rollout_decision":"control"}` because neither `flag disable` nor `pause` changes what users see while running), keeps `flagsmith flag disable` as post-complete kill switch, and requires explicit human sign-off before every mutation.
-- **MCP session telemetry (`gemini-4-hydrogen`, `transcript.jsonl`):** `26,477` uncached input / `10,268` output tokens across `7` live `@flagship/mcp` Experiment `#5` turns (`279,506–301,129` cached context; Antigravity UI tracks rolling quota % rather than `/cost`) — recorded in [`docs/MCP_AGENT_RUN.md`](docs/MCP_AGENT_RUN.md), separate from skill size and CLI payload metrics.
-- **Headline CLI output payload metric:** **`77.5%` fewer CLI output tokens (`o200k_base`, `2,037 -> 459`, 5 stages)** — `o200k_base` tokenizer, not Claude's tokenizer; per-run CLI output only; excludes agent reasoning.
+- **MCP session telemetry (`MCP agent: Antigravity, model gemini-4-hydrogen`, `transcript.jsonl`):** `26,477` uncached input / `10,268` output tokens across `7` live `@flagship/mcp` turns (`279,506–301,129` cached context; recorded on `2026-11-28`, removed when the volume was reset for the final clean run; Antigravity UI tracks rolling quota % rather than `/cost`) — recorded in [`docs/MCP_AGENT_RUN.md`](docs/MCP_AGENT_RUN.md), separate from skill size and CLI payload metrics.
+- **Headline CLI output payload metric:** **`74.6%` fewer CLI output tokens (`o200k_base`, `1,658 -> 421`, 5 stages, measured with `3` metrics)** — second data point from git history: **`77.5%`** (`2,037 -> 459` `o200k_base` tokens in commit `79a9c9f`); `o200k_base` tokenizer, per-run CLI output only; excludes agent reasoning.
 
 #### Methodology
 
-Two measurement files record the 5-stage `exp_compact.sh` CLI payload benchmark against Experiment `#2`, kept separate from the `SKILL.md` load cost (`809` `o200k_base` tokens):
+Two measurement files record the 5-stage `exp_compact.sh` CLI payload benchmark against Experiment `#2` (`3` metrics in the environment), kept separate from the `SKILL.md` load cost (`809` `o200k_base` tokens) and from earlier commit `79a9c9f` (`77.5%`, `2,037 -> 459` `o200k_base` tokens):
 
-1. **Primary real-tokenizer measurement ([`docs/e2e-runs/skill-token-measure.json`](docs/e2e-runs/skill-token-measure.json)):** Read-only `exp_compact.sh` vs raw Flagsmith API GETs on live Experiment `#2` counted with `gpt-tokenizer` (`o200k_base`): **`2,037 -> 459` `o200k_base` tokens (`77.5%`)** across the 5 stages (`96 -> 20`, `310 -> 88`, `746 -> 112`, `834 -> 228`, `51 -> 11`), or `7,242 -> 1,483` characters (`79.5%` char reduction).
-2. **Archived clean-volume `chars ÷ 4` proxy ([`docs/e2e-runs/skill-token-benchmark.json`](docs/e2e-runs/skill-token-benchmark.json)):** Initial `npm run test:e2e` payload snapshot on Experiment `#2` using `ceil(chars / 4)` (`5,867 -> 1,250` chars, `~1,469 -> ~313` est. tokens, `1,156` saved):
+1. **Primary real-tokenizer measurement ([`docs/e2e-runs/skill-token-measure.json`](docs/e2e-runs/skill-token-measure.json)):** Read-only `exp_compact.sh` vs raw Flagsmith API GETs on live Experiment `#2` (measured with `3` metrics) counted with `gpt-tokenizer` (`o200k_base`): **`1,658 -> 421` `o200k_base` tokens (`74.6%`)** across the 5 stages (`95 -> 19`, `207 -> 58`, `408 -> 55`, `897 -> 278`, `51 -> 11`), or `5,715 -> 1,308` characters.
+2. **Live E2E `chars ÷ 4` proxy ([`docs/e2e-runs/skill-token-benchmark.json`](docs/e2e-runs/skill-token-benchmark.json)):** `npm run test:e2e` payload snapshot on Experiment `#2` using `ceil(chars / 4)` (`5,715 -> 1,308` chars, `~1,431 -> ~328` est. tokens, `1,103` saved):
 
 | Workflow Stage | Without Skill (Raw CLI) | With `exp_compact.sh` (`--jq`) | `chars ÷ 4` Proxy (Raw -> Compact) | Chars Reduction |
 | :--- | :--- | :--- | :--- | :--- |
 | `1_warehouse_check` | 318 chars | 62 chars | 80 -> 16 | 80.5% |
 | `2_idempotency_features` | 753 chars | 224 chars | 189 -> 56 | 70.3% |
-| `3_idempotency_metrics` | 1,874 chars | 252 chars | 469 -> 63 | 86.6% |
-| `4_experiment_eval_and_results` | 2,755 chars | 664 chars | 689 -> 166 | 75.9% |
+| `3_idempotency_metrics` | 1,576 chars | 188 chars | 394 -> 47 | 88.1% |
+| `4_experiment_eval_and_results` | 2,901 chars | 786 chars | 726 -> 197 | 72.9% |
 | `5_post_rollout_verify` | 167 chars | 48 chars | 42 -> 12 | 71.3% |
-| **5-Step Archived E2E Total** | **5,867 chars** | **1,250 chars** | **~1,469 -> ~313 est. tokens** (`1,156` saved) | **78.7%** |
+| **5-Step Live E2E Total** | **5,715 chars** | **1,308 chars** | **~1,431 -> ~328 est. tokens** (`1,103` saved) | **77.1%** |
 
 ### Result codes, guards, and verdicts
 
@@ -409,14 +502,15 @@ Managed atomically on disk by [`ProposalStore`](packages/flagship-mcp/src/approv
 
 ## Workbench and Autopilot UI
 
-Implemented in [`apps/web`](apps/web) and proxied in [`apps/web/vite.config.ts`](apps/web/vite.config.ts):
+Implemented in [`apps/web`](apps/web) and proxied in [`apps/web/vite.config.ts`](apps/web/vite.config.ts) with an editorial borderless tonal system (`#fbf9f3` warm canvas, `#000000` dark telemetry surfaces, `#c7f337` lime accent) across a unified 4-tab header, clickable `FlagShip — Flagsmith Experimentation OS` brand link to `/welcome`, and `32×32` dark Operator Session popover:
 
 | Surface / Route | Component | Responsibility |
 | :--- | :--- | :--- |
-| `/` | [`CheckoutLab.tsx`](apps/web/src/components/CheckoutLab.tsx) | Live **DevFlow Cloud Compute** checkout (`static_tiers` vs `interactive_estimator`), validation error triggers, and `<FlagShipInspector />` |
-| `/experiment` | [`ExperimentExplainer.tsx`](apps/web/src/components/ExperimentExplainer.tsx) | Plain-English Track 01 summary (Hypothesis, Setup, Result, Decision rule, Guardrail proof — labeled simulated cohort) |
-| `/autopilot` | [`AutopilotUI.tsx`](apps/web/src/components/AutopilotUI.tsx) | Hypothesis planning with `plannerMode` badge (live-tested Gemini; Claude/OpenAI adapters present; AST fallback), HITL queue (`Test HITL Block (403)`, Approve/Reject, primary rollback + kill-switch notes), experiment selector, 95% CI table, simulation controls, audit log |
-| `/verified` | [`VerifiedView.tsx`](apps/web/src/components/VerifiedView.tsx) | Judge scorecard displaying Control Plane + Postgres health and committed [`e2e-summary.json`](apps/web/public/e2e-summary.json) |
+| `/` | [`CheckoutLab.tsx`](apps/web/src/components/CheckoutLab.tsx) | Live **DevFlow Cloud Compute** checkout (`static_tiers` vs `interactive_estimator` individual estimators + control fallback strip), validation error triggers, and full-width docked `<FlagShipInspector />` |
+| `/experiment` | [`ExperimentExplainer.tsx`](apps/web/src/components/ExperimentExplainer.tsx) | Plain-English Track 01 summary (Hypothesis, Setup, Result, CI whisker plot, Decision rule, Guardrail proof — labeled simulated cohort) |
+| `/autopilot` | [`AutopilotUI.tsx`](apps/web/src/components/AutopilotUI.tsx) | Hypothesis planning (`planner: gemini` / `deterministic-ast`), HITL queue (`Test HITL Block (403)`, Approve/Reject, dark `PATCH PREVIEW` diffs, primary rollback + GitOps cleanup panel), experiment selector, 95% CI table, simulation controls, audit log |
+| `/verified` | [`VerifiedView.tsx`](apps/web/src/components/VerifiedView.tsx) | Judge scorecard displaying Control Plane + Postgres health, live-synced multi-track rubric proof, `Continuous Telemetry Verification Wave`, and copy/downloadable [`e2e-summary.json`](apps/web/public/e2e-summary.json) |
+| `/welcome` | [`WelcomeView.tsx`](apps/web/src/components/WelcomeView.tsx) | System Overview showcase with live-synced Bayesian lift card, recorded SDK tap, 4-step HITL gateway map, 2×2 Precision Instrument Route cards, and `OPERATIONAL DOCTRINE` footer |
 | `/api/control/*` Proxy | [`vite.config.ts`](apps/web/vite.config.ts#L9-L15) | Forwards frontend API calls from `:5173/api/control` to `:4041` |
 
 ## HTTP API
@@ -461,7 +555,7 @@ See [`env.example`](env.example) and [`infra/flagsmith.env.example`](infra/flags
 
 ## Example run
 
-Committed machine-verified artifacts from clean-volume pinned Docker execution (`2.295.2`):
+Committed machine-verified artifacts (`10/10` E2E paths passed on `2026-11-28` from a wiped volume against pinned Flagsmith `2.295.2`):
 
 - **Full 10-Path E2E & Bayesian Report:** [`docs/e2e-runs/latest-e2e.json`](docs/e2e-runs/latest-e2e.json)
 - **Full 5-Step Track 04 CLI Proxy Benchmark:** [`docs/e2e-runs/skill-token-benchmark.json`](docs/e2e-runs/skill-token-benchmark.json)
@@ -489,15 +583,17 @@ Excerpt of [`docs/e2e-runs/cleanup-pr.diff`](docs/e2e-runs/cleanup-pr.diff) emit
 ## Testing and live E2E verification
 
 ```bash
-# Tier A: Fast unit & contract tests (no Docker required; runs in GitHub Actions CI)
+# Tier A: Fast unit, contract, and tarball smoke tests (no Docker or CLI v2 required; runs in GitHub Actions CI)
 npm test
-
-# Consumer tarball smoke test (npm pack + isolated install; runs in GitHub Actions CI without Docker)
 npm run smoke:consumer
 
-# Tier B: Full 10-path live E2E + Track 04 CLI verification (requires local Docker Flagsmith :8000)
-npm run test:e2e
-npm run skill:verify
+# Tier B: Full 10-path live E2E + Track 04 CLI lifecycle (requires Docker, Flagsmith CLI v2, bash, jq)
+npm install
+npm run build
+npm run demo -- --prepare-only   # Starts Docker (:8000/:8001), creates project/warehouse/.env.local & flagsmith.json
+# Optional (in another terminal) if verifying Path 10 live Vite/Control Plane proxy checks: npm run dev
+npm run test:e2e                 # Runs all 10 live paths & writes docs/e2e-runs/*.json (add -- --no-write to keep frozen JSON intact)
+npm run skill:verify             # Runs 19-step throwaway CLI lifecycle verification and cleans up after itself
 
 # Verify docs match frozen E2E & token JSON artifacts
 npm run sync-docs
@@ -520,25 +616,25 @@ npm run infra:reset  # Reset containers and wipe local database volume (clean-ma
 
 Full word-for-word 2:30 script (`<= 75` spoken words/segment, rate-reconciled, with freeze procedure) is in [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) — **do not re-run `npm run test:e2e` or `npm run infra:reset` after final numbers are synced**:
 
-1. **0:00 – 0:25 (Guardrail Moment):** Show Experiment `#3` (`19.4% -> 31.0%` conversion rate, `+60.3%`; `4.0% -> 23.3%` error rate, `+477.2%` spike) tripping `guardrail_tripped` -> `control`.
-2. **0:25 – 0:55 (Live `@flagship/mcp` Run — PRE-RECORD):** Drive `@flagship/mcp` from an MCP agent (Antigravity, model `gemini-4-hydrogen`) on NEW flag `claude_mcp_checkout_cta`: `propose` -> `APPROVAL_REQUIRED` -> Human Approve -> Experiment `#5` `running`.
-3. **0:55 – 1:25 (Bayesian Proof & Cleanup — pre-computed results):** Show Experiment `#2` (`20.4% -> 52.8%`, `+159.2%`, `99.86%` win prob, `guardrailClean=true`) and [`cleanup-pr.diff`](docs/e2e-runs/cleanup-pr.diff).
+1. **0:00 – 0:25 (Guardrail Moment):** Show Experiment `#3` (`19.8% -> 29.4%` conversion rate, `+48.3%`; `7.4% -> 26.1%` error rate, `+250.2%` spike) tripping `guardrail_tripped` -> `control`.
+2. **0:25 – 0:55 (Live `@flagship/mcp` Run — PRE-RECORD):** Recorded on `2026-11-28` (removed when volume reset for the final clean run): drive `@flagship/mcp` from `MCP agent: Antigravity, model gemini-4-hydrogen` on `claude_mcp_checkout_cta`: `propose` -> `APPROVAL_REQUIRED` -> Human Approve -> start experiment.
+3. **0:55 – 1:25 (Bayesian Proof & Cleanup — pre-computed results):** Show Experiment `#2` (`17.5% -> 49.2%`, `+181.0%`, `99.83%` win prob, `guardrailClean=true`) and [`cleanup-pr.diff`](docs/e2e-runs/cleanup-pr.diff).
 4. **1:25 – 1:50 (Built on self-hosted Flagsmith: reusable packages):** Show `@flagship/mcp`, `@flagship/exp-client` + sparse-baseline guardrail evaluator, and `<FlagShipInspector />` on `/`; note `infra/docker-compose.yml` is included to reproduce the demo.
-5. **1:50 – 2:30 (Track 04 Skill + Close):** Show `SKILL.md` (`29` lines, `3,209` chars / `809` `o200k_base`; `provision.md` `3,007` chars / `758` `o200k_base` on demand), `npm run skill:verify`, running-experiment rollback finding, Antigravity `transcript.jsonl` (`26,477` input / `10,268` output across `7` MCP turns), and **`77.5%` fewer CLI output tokens (`o200k_base`, `2,037 -> 459`, 5 stages)** (`github.com/toufiqfarhan0/flagsmith-hack`).
+5. **1:50 – 2:30 (Track 04 Skill + Close):** Show `SKILL.md` (`29` lines, `3,209` chars / `809` `o200k_base`; `provision.md` `3,007` chars / `758` `o200k_base` on demand), `npm run skill:verify` (`19/19`), running-experiment rollback finding, Antigravity `transcript.jsonl` (`26,477` input / `10,268` output across `7` MCP turns), and **`74.6%` fewer CLI output tokens (`o200k_base`, `1,658 -> 421`, 5 stages, measured with `3` metrics; earlier `77.5%` in commit `79a9c9f`)** (`github.com/toufiqfarhan0/flagsmith-hack`).
 
 ## Repository layout
 
 ```text
 .mcp.json                      Root zero-secret Claude Code / Cursor MCP config for @flagship/mcp
 apps/control-plane             Express HITL Autopilot, approval ledger, Bayesian & guardrail evaluator (:4041)
-apps/web                       Vite + React Checkout Workbench (/), Explainer (/experiment), Autopilot (/autopilot), Verified (/verified) (:5173)
+apps/web                       Vite + React Overview (/welcome), Checkout Workbench (/), Results (/experiment), Autopilot (/autopilot), Verified (/verified) (:5173)
 packages/flagsmith-exp-client  Shared typed Flagsmith Experimentation & Management API client
 packages/flagship-mcp          Standalone 14-tool open-source MCP server bridging Flagsmith lifecycle endpoints
 packages/flagship-inspector    Standalone drop-in <FlagShipInspector /> React DevTools overlay
 infra/                         Pinned self-hosted Flagsmith 2.295.2 docker-compose.yml & env example
-scripts/                       demo.mjs, bootstrap.mjs, simulate_traffic.mjs, approve.mjs, sync_docs.mjs, dev.mjs, verify_e2e.mjs
+scripts/                       demo.mjs, bootstrap.mjs, simulate_traffic.mjs, approve.mjs, sync_docs.mjs, dev.mjs, verify_e2e.mjs, measure_tokens.mjs, skill_verify.mjs, consumer_smoke.mjs, build_pages.mjs
 .agents/skills/                Track 04 Agent Skill (flagsmith-experiment-shipper/SKILL.md + exp_compact.sh)
-docs/                          SUBMISSION.md, DEMO_SCRIPT.md, MCP_AGENT_RUN.md, AGENT_AUTONOMY.md, VIDEO_KIT.md & e2e-runs/ artifacts
+docs/                          SUBMISSION.md, SUBMISSION_FORM.md, DEMO_SCRIPT.md, MCP_AGENT_RUN.md, AGENT_AUTONOMY.md, VIDEO_KIT.md & e2e-runs/ artifacts
 tests/                         Shared Track 04 skill spec & workflow tests
 LICENSE                        MIT License
 env.example                    Environment variable template (copy to .env.local)

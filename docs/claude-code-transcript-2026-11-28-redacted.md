@@ -1,7 +1,9 @@
 # Live `@flagship/mcp` Session Transcript (Redacted)
 
+Recorded on `2026-11-28`; that experiment was removed when the volume was reset for the final clean run.
+
 - **Date (UTC):** `2026-11-28`
-- **MCP Client / Model:** an MCP agent (Antigravity, model `gemini-4-hydrogen`; transcript model `gemini-4-hydrogen-xhigh`)
+- **MCP Client / Model:** MCP agent: Antigravity, model `gemini-4-hydrogen` (transcript model `gemini-4-hydrogen-xhigh`)
 - **MCP Server:** `flagship` (`@flagship/mcp`, 14 registered `flagsmith_*` tools over stdio)
 - **Redaction Policy:** All environment keys (`envKey` / `environmentKey`), API keys, passwords, and local user home paths are replaced with `[REDACTED]` or `.`.
 
