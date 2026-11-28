@@ -128,6 +128,7 @@ console.log(JSON.stringify({ sparseVerdict: sparseGuardrail.verdict, winnerVerdi
       timeout: 15_000,
     });
     assert.equal(mcpRes.status, 0, `flagship-mcp exited ${mcpRes.status}: ${mcpRes.stderr}`);
+    assert.ok(mcpRes.stdout.trim().length > 0, `flagship-mcp produced empty stdout (stderr: ${mcpRes.stderr})`);
     const listResp = mcpRes.stdout
       .trim()
       .split(/\r?\n/)
