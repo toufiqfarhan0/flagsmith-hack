@@ -1,0 +1,31 @@
+# Secrets and local Flagsmith env files (NEVER commit real keys)
+.env
+.env.*
+!.env.example
+infra/flagsmith.env
+!infra/flagsmith.env.example
+*.pem
+*.p12
+*.key
+**/secrets*
+.flagship-state.json
+
+# Dependencies and build artifacts
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+**/.vite/
+*.tsbuildinfo
+
+# OS / runtime / logs
+.DS_Store
+Thumbs.db
+tmp/
+.tmp/
+*.log
+!docs/e2e-runs/*.log
+!docs/e2e-runs/**/*.log
+
+.env.local
+flagsmith.json
