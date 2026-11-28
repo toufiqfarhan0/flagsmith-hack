@@ -80,7 +80,8 @@ export const ExperimentExplainer: React.FC<ExperimentExplainerProps> = ({ onNavi
 
   const ciLow = s.credibleInterval95?.[0] ?? 55.0;
   const ciHigh = s.credibleInterval95?.[1] ?? 263.4;
-  const pointEst = s.liftPct ?? 0;
+  const pointEst = Number(s.liftPct ?? 0);
+  const pointEstStr = `${pointEst >= 0 ? '+' : ''}${pointEst.toFixed(1)}%`;
   // Whisker range [-50, +350] matching Stitch v2 geometry
   const mapPct = (val: number) => Math.max(0, Math.min(100, ((val - -50) / 400) * 100));
   const zeroPct = mapPct(0);
@@ -237,7 +238,7 @@ export const ExperimentExplainer: React.FC<ExperimentExplainerProps> = ({ onNavi
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
             <div className="pill-lime" style={{ borderRadius: '6px', padding: '6px 14px', display: 'inline-flex', alignItems: 'baseline', gap: '6px' }}>
               <span style={{ fontSize: '11px', textTransform: 'uppercase', fontWeight: 600 }}>LIFT</span>
-              <span className="mono tabular" style={{ fontSize: '18px', fontWeight: 700 }}>+{pointEst}%</span>
+              <span className="mono tabular" style={{ fontSize: '18px', fontWeight: 700 }}>{pointEstStr}</span>
             </div>
             <div style={{ background: 'var(--surface-container)', borderRadius: '6px', padding: '6px 14px', display: 'inline-flex', alignItems: 'baseline', gap: '6px' }}>
               <span style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--ink-secondary)', fontWeight: 500 }}>95% CI</span>
@@ -314,7 +315,7 @@ export const ExperimentExplainer: React.FC<ExperimentExplainerProps> = ({ onNavi
             <div>
               <span style={{ fontWeight: 600, fontSize: '13.5px' }}>95% Credible Interval (Bayesian Posterior Lift)</span>
               <span className="mono tabular" style={{ marginLeft: '10px', color: 'var(--olive)', fontWeight: 700 }}>
-                +{pointEst}% point estimate
+                {pointEstStr} point estimate
               </span>
             </div>
             <span style={{ fontSize: '12px', color: 'var(--ink-secondary)' }}>Continuous prior evaluation relative to static pricing control</span>
@@ -373,7 +374,7 @@ export const ExperimentExplainer: React.FC<ExperimentExplainerProps> = ({ onNavi
               <span>
                 Point Estimate:{' '}
                 <strong style={{ background: 'var(--lime)', color: '#000', padding: '2px 7px', borderRadius: '4px' }}>
-                  +{pointEst}%
+                  {pointEstStr}
                 </strong>
               </span>
               <span style={{ color: 'var(--ink-secondary)' }}>Upper 97.5%: <strong style={{ color: 'var(--ink-primary)' }}>+{Number(ciHigh).toFixed(1)}%</strong></span>
@@ -487,10 +488,10 @@ export const ExperimentExplainer: React.FC<ExperimentExplainerProps> = ({ onNavi
               <p style={{ margin: 0, fontSize: '12.5px', color: 'var(--ink-primary)', lineHeight: 1.55 }}>
                 Treatment <code translate="no">{exp3.treatmentVariantKey}</code> lifted conversions from{' '}
                 <strong className="tabular">{pct(exp3.controlConversions, exp3.controlIdentities)}</strong> to{' '}
-                <strong className="tabular">{pct(exp3.treatmentConversions, exp3.treatmentIdentities)}</strong> (+{exp3.goalLiftPct}%),
+                <strong className="tabular">{pct(exp3.treatmentConversions, exp3.treatmentIdentities)}</strong> (+{Number(exp3.goalLiftPct ?? 0).toFixed(1)}%),
                 while <code>checkout_error</code> spiked from{' '}
                 <strong className="tabular">{pct(exp3.controlErrors, exp3.controlIdentities)}</strong> ({exp3.controlErrors}/{exp3.controlIdentities}) to{' '}
-                <strong style={{ color: 'var(--error)' }} className="tabular">{pct(exp3.treatmentErrors, exp3.treatmentIdentities)}</strong> ({exp3.treatmentErrors}/{exp3.treatmentIdentities}, +{exp3.guardrailLiftPct}%).
+                <strong style={{ color: 'var(--error)' }} className="tabular">{pct(exp3.treatmentErrors, exp3.treatmentIdentities)}</strong> ({exp3.treatmentErrors}/{exp3.treatmentIdentities}, +{Number(exp3.guardrailLiftPct ?? 0).toFixed(1)}%).
               </p>
             </div>
 

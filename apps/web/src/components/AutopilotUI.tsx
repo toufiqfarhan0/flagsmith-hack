@@ -14,7 +14,7 @@ import {
 
 interface ProposalRecord {
   id: string;
-  kind: 'provision_experiment' | 'complete_experiment';
+  kind: 'provision_experiment' | 'complete_experiment' | 'pause_experiment' | 'update_rollout';
   status: 'pending' | 'approved' | 'rejected' | 'executed';
   summary: string;
   createdAt: string;
@@ -634,6 +634,11 @@ export const AutopilotUI: React.FC = () => {
                         ? 'Complete & Rollback to Control'
                         : 'Complete & Ship Winner'}
                     </TactileButton>
+                  )}
+                  {prop.status === 'approved' && (prop.kind === 'pause_experiment' || prop.kind === 'update_rollout') && (
+                    <span className="mono" style={{ fontSize: '11.5px', color: 'var(--olive)', fontWeight: 600 }}>
+                      Approved for @flagship/mcp execution ({prop.kind === 'pause_experiment' ? 'flagsmith_pause_experiment' : 'flagsmith_update_experiment_rollout'})
+                    </span>
                   )}
                 </div>
               </div>

@@ -1,6 +1,6 @@
 # FlagShip 2:30 Demo Video Production Kit
 
-All timing, metrics, and UI references below come strictly from [`docs/DEMO_SCRIPT.md`](../DEMO_SCRIPT.md), [`docs/e2e-runs/latest-e2e.json`](e2e-runs/latest-e2e.json), and [`docs/e2e-runs/skill-token-measure.json`](e2e-runs/skill-token-measure.json).
+All timing, metrics, and UI references below come strictly from [`docs/DEMO_SCRIPT.md`](DEMO_SCRIPT.md), [`docs/e2e-runs/latest-e2e.json`](e2e-runs/latest-e2e.json), and [`docs/e2e-runs/skill-token-measure.json`](e2e-runs/skill-token-measure.json).
 
 ---
 

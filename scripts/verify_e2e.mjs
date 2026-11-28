@@ -352,7 +352,7 @@ async function main() {
     ];
     const mcpRes = spawnSync('node', ['packages/flagship-mcp/dist/index.js'], {
       cwd: ROOT_DIR,
-      env: { ...process.env, FLAGSMITH_STATE_FILE: statePath },
+      env: { ...process.env, FLAGSHIP_STATE_FILE: statePath },
       input: mcpCalls.map((m) => JSON.stringify(m)).join('\n') + '\n',
       encoding: 'utf8',
       timeout: 15_000,
@@ -373,7 +373,7 @@ async function main() {
     ];
     const mcpBlockedRes = spawnSync('node', ['packages/flagship-mcp/dist/index.js'], {
       cwd: ROOT_DIR,
-      env: { ...process.env, FLAGSMITH_STATE_FILE: statePath },
+      env: { ...process.env, FLAGSHIP_STATE_FILE: statePath },
       input: blockedPauseCall.map((m) => JSON.stringify(m)).join('\n') + '\n',
       encoding: 'utf8',
       timeout: 15_000,
