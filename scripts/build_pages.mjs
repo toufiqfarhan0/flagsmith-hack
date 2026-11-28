@@ -57,7 +57,7 @@ const indexHtml = rawHtml.replace('<div id="root"></div>', `<div id="root">${ban
 fs.writeFileSync(indexHtmlPath, indexHtml);
 
 fs.writeFileSync(path.join(distDir, '404.html'), indexHtml);
-for (const route of ['experiment', 'autopilot', 'verified', 'welcome']) {
+for (const route of ['experiment', 'autopilot', 'verified', 'docs', 'welcome']) {
   const routeDir = path.join(distDir, route);
   fs.mkdirSync(routeDir, { recursive: true });
   fs.writeFileSync(path.join(routeDir, 'index.html'), indexHtml);

@@ -5,6 +5,7 @@ import { CheckoutLab } from './components/CheckoutLab';
 import { ExperimentExplainer } from './components/ExperimentExplainer';
 import { AutopilotUI } from './components/AutopilotUI';
 import { VerifiedView } from './components/VerifiedView';
+import { DocsView } from './components/DocsView';
 import { NavTab, WelcomeView } from './components/WelcomeView';
 import {
   FlagShipMotionProvider,
@@ -28,6 +29,7 @@ function tabFromLocation(): NavTab {
   if (candidate.startsWith('/experiment')) return 'experiment';
   if (candidate.startsWith('/autopilot')) return 'autopilot';
   if (candidate.startsWith('/verified')) return 'verified';
+  if (candidate.startsWith('/docs')) return 'docs';
   if (candidate.startsWith('/welcome')) return 'welcome';
   return 'workbench';
 }
@@ -37,6 +39,7 @@ const NAV_ITEMS: Array<{ id: NavTab; href: string; label: string; title: string 
   { id: 'experiment', href: '/experiment', label: 'Hypothesis & Results', title: 'Hypothesis & Results — FlagShip' },
   { id: 'autopilot', href: '/autopilot', label: 'Autopilot & Guardrails', title: 'Autopilot & Guardrails — FlagShip' },
   { id: 'verified', href: '/verified', label: 'Verified Proof', title: 'Verified Proof — FlagShip' },
+  { id: 'docs', href: '/docs', label: 'Docs', title: 'Documentation — FlagShip' },
 ];
 
 export const App: React.FC = () => {
@@ -251,6 +254,7 @@ export const App: React.FC = () => {
             {tab === 'experiment' && <ExperimentExplainer onNavigate={navigate} />}
             {tab === 'autopilot' && <AutopilotUI />}
             {tab === 'verified' && <VerifiedView />}
+            {tab === 'docs' && <DocsView onNavigate={navigate} />}
             {tab === 'welcome' && <WelcomeView onNavigate={navigate} />}
           </RouteTransition>
         </main>

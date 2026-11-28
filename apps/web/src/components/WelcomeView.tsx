@@ -3,7 +3,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { IS_STATIC_REPLAY, REPLAY_SNAPSHOT } from '../replayData';
 import { AnimatedNumber, MOTION_EASE_OUT, StagedPanel, TactileButton } from './MotionPrimitives';
 
-export type NavTab = 'workbench' | 'experiment' | 'autopilot' | 'verified' | 'welcome';
+export type NavTab = 'workbench' | 'experiment' | 'autopilot' | 'verified' | 'docs' | 'welcome';
 
 interface WelcomeViewProps {
   onNavigate: (tab: NavTab, href: string) => void;
@@ -741,6 +741,10 @@ export const WelcomeView: React.FC<WelcomeViewProps> = ({ onNavigate }) => {
             <span>/</span>
             <a href={IS_STATIC_REPLAY ? '#/verified' : '/verified'} style={{ textDecoration: 'none' }} onClick={(e) => { e.preventDefault(); onNavigate('verified', '/verified'); }}>
               04 Verified Proof
+            </a>
+            <span>/</span>
+            <a href={IS_STATIC_REPLAY ? '#/docs' : '/docs'} style={{ textDecoration: 'none' }} onClick={(e) => { e.preventDefault(); onNavigate('docs', '/docs'); }}>
+              05 Docs
             </a>
           </div>
           <span style={{ fontSize: '11px', background: 'rgba(240, 238, 232, 0.1)', color: '#f3f1eb', padding: '4px 10px', borderRadius: '4px' }}>

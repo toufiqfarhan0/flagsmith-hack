@@ -4,7 +4,7 @@ Feature flags ship code safely — until an AI agent pushes an unreviewed rollou
 
 That's why we built **FlagShip**: a human-gated control plane, 14-tool MCP server (`@flagship/mcp`), React DevTools inspector (`@flagship/inspector`), and token-lean Track 04 CLI workflow engineered natively on self-hosted Flagsmith (`2.295.2`).
 
-Static replay: [toufiqfarhan0.github.io/flagsmith-hack](https://toufiqfarhan0.github.io/flagsmith-hack/) · Overview: `/welcome` · Workbench: `/` · Results: `/experiment` · Autopilot: `/autopilot` · Verified: `/verified`. Clone this repo and follow [For judges](#for-judges) or [Quick start](#quick-start) to start all Docker containers and local servers end to end.
+Static replay: [toufiqfarhan0.github.io/flagsmith-hack](https://toufiqfarhan0.github.io/flagsmith-hack/) · Overview: `/welcome` · Workbench: `/` · Results: `/experiment` · Autopilot: `/autopilot` · Verified: `/verified` · Docs: `/docs`. Clone this repo and follow [For judges](#for-judges) or [Quick start](#quick-start) to start all Docker containers and local servers end to end.
 
 - **What it is:** A human-gated Flagsmith experimentation control plane, 14-tool MCP server (`@flagship/mcp`), React DevTools inspector (`@flagship/inspector`), and Track 04 CLI workflow built on self-hosted Flagsmith (`2.295.2`).
 - **Three differentiators:**
@@ -16,7 +16,7 @@ Static replay: [toufiqfarhan0.github.io/flagsmith-hack](https://toufiqfarhan0.gi
 - **Live replay:** `https://toufiqfarhan0.github.io/flagsmith-hack/` (available after push and enabling Pages; static replay of recorded run via `npm run build:pages`, not live).
 - **Evidence & simulated-cohort disclosure:** [`docs/e2e-runs/latest-e2e.json`](docs/e2e-runs/latest-e2e.json) and [`docs/e2e-runs/skill-token-measure.json`](docs/e2e-runs/skill-token-measure.json) run against real Docker Flagsmith containers (`2.295.2`) fed by a **deterministic simulated cohort (injected effect size via `@flagsmith/nodejs`)** plus live `@flagsmith/flagsmith` browser SDK events on `/`.
 
-Overview: `http://localhost:5173/welcome` · Workbench: `http://localhost:5173` · Hypothesis & Results: `http://localhost:5173/experiment` · Autopilot: `http://localhost:5173/autopilot` · Verified Proof: `http://localhost:5173/verified` · Self-Hosted Flagsmith: `http://localhost:8000`
+Overview: `http://localhost:5173/welcome` · Workbench: `http://localhost:5173` · Hypothesis & Results: `http://localhost:5173/experiment` · Autopilot: `http://localhost:5173/autopilot` · Verified Proof: `http://localhost:5173/verified` · Docs: `http://localhost:5173/docs` · Self-Hosted Flagsmith: `http://localhost:8000`
 
 > **Verified Status:** Verified end-to-end (`10/10` E2E paths passed on `2026-11-28` from a wiped volume against pinned Flagsmith `2.295.2`; latest run `Experiment #2` `+181.0%` simulated lift / `99.83%` win prob; `Experiment #3` live `guardrail_tripped` rollback), passing **13/13 unit tests**, **19/19 `npm run skill:verify` CLI lifecycle steps**, **14-tool `@flagship/mcp` `npm run smoke:consumer` checks**, Control Plane planner `gemini-3-flash-preview via the Gemini API (live-tested)`, and the dated `2026-11-28` MCP run via **MCP agent: Antigravity, model gemini-4-hydrogen** (experiment `#5` removed when the volume was reset for the final clean run). The injected effect size on `#2` is deliberately large so a 240-identity cohort clears Flagsmith's sample floors (`50` identities / `5` conversions per arm); it demonstrates the pipeline, not a real-world lift. Separate context/payload metrics (never blended; `o200k_base` per-run CLI output excludes reasoning): in Antigravity `transcript.jsonl`, the `7` live `@flagship/mcp` turns logged **`26,477` uncached input / `10,268` output tokens** (`279,506–301,129` cached context; Antigravity UI shows rolling quota % only; see [`MCP_AGENT_RUN.md`](docs/MCP_AGENT_RUN.md)); `SKILL.md` load cost is **`29` lines / `3,209` chars (`809` `o200k_base` tokens)** with `references/provision.md` at **`3,007` chars (`758` `o200k_base` tokens, loaded on demand)**; separately, **`74.6%` fewer CLI output tokens (`o200k_base`, `1,658` -> `421`, 5 stages, measured with `3` metrics)** via [`skill-token-measure.json`](docs/e2e-runs/skill-token-measure.json) (second data point: **`77.5%`**, `2,037` -> `459` `o200k_base` tokens in commit `79a9c9f`).
 
@@ -627,7 +627,7 @@ Full word-for-word 2:30 script (`<= 75` spoken words/segment, rate-reconciled, w
 ```text
 .mcp.json                      Root zero-secret Claude Code / Cursor MCP config for @flagship/mcp
 apps/control-plane             Express HITL Autopilot, approval ledger, Bayesian & guardrail evaluator (:4041)
-apps/web                       Vite + React Overview (/welcome), Checkout Workbench (/), Results (/experiment), Autopilot (/autopilot), Verified (/verified) (:5173)
+apps/web                       Vite + React Overview (/welcome), Checkout Workbench (/), Results (/experiment), Autopilot (/autopilot), Verified (/verified), Docs (/docs) (:5173)
 packages/flagsmith-exp-client  Shared typed Flagsmith Experimentation & Management API client
 packages/flagship-mcp          Standalone 14-tool open-source MCP server bridging Flagsmith lifecycle endpoints
 packages/flagship-inspector    Standalone drop-in <FlagShipInspector /> React DevTools overlay
