@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
@@ -235,10 +236,14 @@ export function createFlagshipMcpServer(toolbox: FlagshipToolbox) {
   return server;
 }
 
-const isEntrypoint =
-  typeof process !== 'undefined' &&
-  process.argv[1] &&
-  import.meta.url.endsWith(process.argv[1].replace(/\\/g, '/').split('/').pop() || '');
+const isEntrypoint = (() => {
+  if (typeof process === 'undefined' || !process.argv[1]) return false;
+  try {
+    return fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+})();
 
 if (isEntrypoint && process.env.NODE_ENV !== 'test') {
   loadLocalEnvDefaults(process.cwd());
