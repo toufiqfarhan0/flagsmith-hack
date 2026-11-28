@@ -238,7 +238,7 @@ export function buildReplaySnapshot() {
           experimentId: e2e.guardrailProbeExperimentId,
           plannerMode: 'gemini',
           decision: { rollout_decision: 'control' },
-          rationale: 'checkout_error guardrail tripped (+477.2%); rolled back to control.',
+          rationale: `checkout_error guardrail tripped (+${exp3Stats.guardrailLiftPct}%); rolled back to control.`,
         },
       },
       {
@@ -296,21 +296,21 @@ export function buildReplaySnapshot() {
       id: 'rec_2',
       timestamp: '13:01:27',
       event: 'checkout_completed',
-      detail: 'Conversion recorded in simulated E2E cohort (67/127 treatment vs 23/113 control)',
+      detail: `Conversion recorded in simulated E2E cohort (${exp2Stats.treatmentConversions}/${exp2Stats.treatmentIdentities} treatment vs ${exp2Stats.controlConversions}/${exp2Stats.controlIdentities} control)`,
       kind: 'conversion',
     },
     {
       id: 'rec_3',
       timestamp: '13:01:28',
       event: 'flushEvents()',
-      detail: 'Flushed recorded batch to PostgreSQL flagsmith_database (335 total events ingested)',
+      detail: `Flushed recorded batch to PostgreSQL flagsmith_database (${e2e.warehouseEventsIngested} total events ingested)`,
       kind: 'flush',
     },
     {
       id: 'rec_4',
       timestamp: '13:01:44',
       event: 'checkout_error',
-      detail: 'Exp #3 Guardrail Regression Probe tripped (+477.2% error surge) -> rolled back to control',
+      detail: `Exp #${e2e.guardrailProbeExperimentId} Guardrail Regression Probe tripped (+${exp3Stats.guardrailLiftPct}% error surge) -> rolled back to ${e2e.guardrailProbeRollbackDecision}`,
       kind: 'guardrail',
     },
   ];

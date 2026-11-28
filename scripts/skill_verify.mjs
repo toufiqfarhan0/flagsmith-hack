@@ -33,10 +33,10 @@ function resolveCliBin() {
 }
 
 function resolveBashBin(envPath) {
-  const candidates = ['bash'];
-  if (process.platform === 'win32') {
-    candidates.push('C:\\Program Files\\Git\\bin\\bash.exe');
-  }
+  const candidates =
+    process.platform === 'win32'
+      ? ['C:\\Program Files\\Git\\bin\\bash.exe', 'bash']
+      : ['bash'];
   for (const sh of candidates) {
     if (spawnSync(sh, ['--version'], { env: { ...process.env, PATH: envPath }, encoding: 'utf8' }).status === 0) {
       return sh;

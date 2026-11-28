@@ -12,6 +12,7 @@ import { runSdkTrafficSimulation } from '../apps/control-plane/dist/simulator.js
 
 loadProjectEnv();
 
+const NO_WRITE = process.argv.includes('--no-write');
 const API_URL = (process.env.FLAGSMITH_API_URL || 'http://localhost:8000').replace(/\/+$/, '');
 const EVENTS_URL = (process.env.FLAGSMITH_EVENTS_URL || `${API_URL}/api/`).replace(/\/+$/, '') + '/';
 const SCOPED_KEY = getHostScopedApiKeyEnvName(API_URL);
@@ -22,6 +23,40 @@ const ENV_KEY = process.env.FLAGSMITH_ENVIRONMENT_KEY || '';
 if (!API_KEY || !ENV_KEY) {
   console.error('[e2e] Missing Flagsmith credentials in .env.local. Run `npm run bootstrap` first.');
   process.exit(1);
+}
+
+function resolveCliAndBash() {
+  const goBinDir = path.join(os.homedir(), 'go', 'bin');
+  const cliEnv = {
+    ...process.env,
+    PATH: `${goBinDir}${path.delimiter}${process.env.PATH || ''}`,
+  };
+  let cliBin = '';
+  for (const candidate of ['flagsmith', 'flagsmith-cli']) {
+    if (spawnSync(candidate, ['--version'], { env: cliEnv, encoding: 'utf8' }).status === 0) {
+      cliBin = candidate;
+      break;
+    }
+  }
+  if (!cliBin) {
+    throw new Error(
+      'Flagsmith CLI v2 (`flagsmith` or `flagsmith-cli`) not found on PATH.\n' +
+        'Install via: brew install Flagsmith/tap/flagsmith | go install github.com/Flagsmith/flagsmith-cli/v2@latest | irm https://raw.githubusercontent.com/Flagsmith/flagsmith-cli/main/install.ps1 | iex'
+    );
+  }
+
+  let bashBin = null;
+  const bashCandidates =
+    process.platform === 'win32'
+      ? ['C:\\Program Files\\Git\\bin\\bash.exe', 'bash']
+      : ['bash'];
+  for (const sh of bashCandidates) {
+    if (spawnSync(sh, ['--version'], { env: cliEnv, encoding: 'utf8' }).status === 0) {
+      bashBin = sh;
+      break;
+    }
+  }
+  return { cliBin, cliEnv, bashBin };
 }
 
 function log(step, msg) {
@@ -72,12 +107,13 @@ async function main() {
     defaultEnvKey: ENV_KEY,
   });
 
-  // 1. Live Flagsmith + Warehouse check
-  log('1/10', `Verifying Flagsmith liveness and warehouse at ${API_URL}...`);
+  // 1. Live Flagsmith + Warehouse + CLI v2 preflight check
+  log('1/10', `Verifying Flagsmith liveness, CLI v2, and warehouse at ${API_URL}...`);
+  const { cliBin, cliEnv, bashBin } = resolveCliAndBash();
   const version = await client.getVersion();
   const wh = await toolbox.checkWarehouse(ENV_KEY);
   assert.equal(wh.connected, true, 'Environment warehouse must be connected');
-  log('1/10', `Warehouse connected (id=${wh.connections[0].id}).`);
+  log('1/10', `Warehouse connected (id=${wh.connections[0].id}, cli=${cliBin}).`);
 
   await completeAnyRunningOnFeature(client, ENV_KEY, 'checkout_estimator_flow');
   await completeAnyRunningOnFeature(client, ENV_KEY, 'checkout_guardrail_probe');
@@ -156,7 +192,7 @@ async function main() {
       controlConversionRate: 0.20,
       treatmentConversionRate: 0.52,
       controlErrorRate: 0.02,
-      treatmentErrorRate: 0.015,
+      treatmentErrorRate: 0.008,
     });
     log('4/10', `Simulated cohorts: ${JSON.stringify(simSummary.byVariant)}`);
 
@@ -349,25 +385,6 @@ async function main() {
 
     // 9. Flagsmith CLI v2 Whole-Workflow Token Benchmark + Track 04 Skill exp_compact.sh + approve CLI check
     log('9/10', 'Running Track 04 full-workflow token benchmark (raw Flagsmith CLI JSON vs exp_compact.sh --json --jq)...');
-    const goBinDir = path.join(os.homedir(), 'go', 'bin');
-    const cliEnv = {
-      ...process.env,
-      PATH: `${goBinDir}${path.delimiter}${process.env.PATH || ''}`,
-    };
-    let cliBin = 'flagsmith';
-    if (spawnSync(cliBin, ['--version'], { env: cliEnv, encoding: 'utf8' }).status !== 0) {
-      cliBin = 'flagsmith-cli';
-    }
-
-    let bashBin = 'bash';
-    let bashCheck = spawnSync(bashBin, ['--version'], { env: cliEnv, encoding: 'utf8' });
-    if (bashCheck.status !== 0 && process.platform === 'win32') {
-      const gitBash = 'C:\\Program Files\\Git\\bin\\bash.exe';
-      if (fs.existsSync(gitBash)) {
-        bashBin = gitBash;
-        bashCheck = spawnSync(bashBin, ['--version'], { env: cliEnv, encoding: 'utf8' });
-      }
-    }
 
     const runCli = (args) => {
       const r = spawnSync(cliBin, args, { cwd: ROOT_DIR, env: cliEnv, encoding: 'utf8' });
@@ -375,7 +392,7 @@ async function main() {
       return r.stdout.trim();
     };
     const runCompactOrFallback = (shArgs, cliFallbackArgs) => {
-      if (bashCheck.status === 0) {
+      if (bashBin) {
         const r = spawnSync(bashBin, ['.agents/skills/flagsmith-experiment-shipper/scripts/exp_compact.sh', ...shArgs], {
           cwd: ROOT_DIR,
           env: cliEnv,
@@ -456,7 +473,7 @@ async function main() {
     assert.ok(reductionPct >= 75, `Expected whole-workflow token reduction >= 75%, got ${reductionPct}%`);
     log(
       '9/10',
-      `Track 04 whole-workflow benchmark (${bashCheck.status === 0 ? 'exp_compact.sh live' : 'CLI --jq fallback'}): raw=${rawBytes} chars (~${rawEstTokens} tokens) -> compact=${jqBytes} chars (~${compactEstTokens} tokens) = ${reductionPct}% saved.`
+      `Track 04 whole-workflow benchmark (${bashBin ? 'exp_compact.sh live' : 'CLI --jq fallback'}): raw=${rawBytes} chars (~${rawEstTokens} tokens) -> compact=${jqBytes} chars (~${compactEstTokens} tokens) = ${reductionPct}% saved.`
     );
 
     const cliApproveList = spawnSync('node', ['scripts/approve.mjs', '--list'], {
@@ -470,17 +487,21 @@ async function main() {
     log('10/10', 'Checking live Control Plane (:4041) & Vite Frontend Proxy (:5173) if active...');
     let liveUiVerified = false;
     try {
-      const [webRoot, webAutopilot, webVerified, proxyHealth, proxyState, proxyEval] = await Promise.all([
+      const [webRoot, webExperiment, webAutopilot, webVerified, webWelcome, proxyHealth, proxyState, proxyEval] = await Promise.all([
         fetch('http://localhost:5173/'),
+        fetch('http://localhost:5173/experiment'),
         fetch('http://localhost:5173/autopilot'),
         fetch('http://localhost:5173/verified'),
+        fetch('http://localhost:5173/welcome'),
         fetch('http://localhost:5173/api/control/health'),
         fetch('http://localhost:5173/api/control/v1/state'),
         fetch(`http://localhost:5173/api/control/v1/experiments/${expId}/evaluate`),
       ]);
       assert.equal(webRoot.status, 200);
+      assert.equal(webExperiment.status, 200);
       assert.equal(webAutopilot.status, 200);
       assert.equal(webVerified.status, 200);
+      assert.equal(webWelcome.status, 200);
       const html = await webRoot.text();
       assert.ok(html.includes('FlagShip'));
       assert.equal(proxyHealth.status, 200);
@@ -580,14 +601,18 @@ async function main() {
       stages: stageStats,
     };
 
-    const docsDir = path.join(ROOT_DIR, 'docs', 'e2e-runs');
-    const webPublicDir = path.join(ROOT_DIR, 'apps', 'web', 'public');
-    fs.mkdirSync(docsDir, { recursive: true });
-    fs.mkdirSync(webPublicDir, { recursive: true });
-    fs.writeFileSync(path.join(docsDir, 'latest-e2e.json'), JSON.stringify(summaryArtifact, null, 2) + '\n');
-    fs.writeFileSync(path.join(docsDir, 'skill-token-benchmark.json'), JSON.stringify(skillBenchmarkArtifact, null, 2) + '\n');
-    fs.writeFileSync(path.join(webPublicDir, 'e2e-summary.json'), JSON.stringify(summaryArtifact, null, 2) + '\n');
-    fs.writeFileSync(path.join(docsDir, 'cleanup-pr.diff'), cleanup.diff + '\n');
+    if (!NO_WRITE) {
+      const docsDir = path.join(ROOT_DIR, 'docs', 'e2e-runs');
+      const webPublicDir = path.join(ROOT_DIR, 'apps', 'web', 'public');
+      fs.mkdirSync(docsDir, { recursive: true });
+      fs.mkdirSync(webPublicDir, { recursive: true });
+      fs.writeFileSync(path.join(docsDir, 'latest-e2e.json'), JSON.stringify(summaryArtifact, null, 2) + '\n');
+      fs.writeFileSync(path.join(docsDir, 'skill-token-benchmark.json'), JSON.stringify(skillBenchmarkArtifact, null, 2) + '\n');
+      fs.writeFileSync(path.join(webPublicDir, 'e2e-summary.json'), JSON.stringify(summaryArtifact, null, 2) + '\n');
+      fs.writeFileSync(path.join(docsDir, 'cleanup-pr.diff'), cleanup.diff + '\n');
+    } else {
+      log('artifacts', '--no-write set; leaving committed docs/e2e-runs/* & apps/web/public/e2e-summary.json unchanged.');
+    }
 
     console.log('\n=== ALL 10 LIVE E2E PATHS PASSED ===');
     console.log(JSON.stringify(summaryArtifact, null, 2));
