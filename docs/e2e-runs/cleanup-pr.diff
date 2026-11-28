@@ -1,0 +1,18 @@
+--- a/apps/web/src/components/CheckoutLab.tsx
++++ b/apps/web/src/components/CheckoutLab.tsx
+@@ -71,19 +71,9 @@
+   const syncFlagAndExposure = useCallback(
+     (activeId: string) => {
+-      const expFlag = flagsmith.getExperimentFlag('checkout_estimator_flow') as
+-        | { enabled?: boolean; value?: unknown; variant?: string | null; experiment?: { inExperiment?: boolean } }
+-        | undefined;
+-      const resolvedTreatment =
+-        expFlag?.enabled &&
+-        (expFlag?.variant === 'interactive_estimator' || String(expFlag?.value) === 'interactive_estimator');
+-      const nextVariant = resolvedTreatment ? 'interactive_estimator' : 'control';
++      // Experiment concluded (variant) -> graduate permanent winner: interactive_estimator
++      const nextVariant = 'interactive_estimator';
+       setVariant(nextVariant);
+     },
+     [appendEvent]
+   );
