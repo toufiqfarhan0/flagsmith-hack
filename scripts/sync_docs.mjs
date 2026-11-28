@@ -137,15 +137,19 @@ for (const rel of targetDocs) {
     console.log(`  [MISMATCH] contains [fill after run]`);
   }
 
-  // Enforce Part H number hygiene: 78.7% and 79.5% only allowed once in README.md Methodology
+  // Enforce single o200k_base headline: chars/4 proxy percentage (redPct) only allowed once in README.md Methodology
   const legacyMatches78 = [...text.matchAll(/78\.7%/g)].length;
   const legacyMatches79 = [...text.matchAll(/79\.5%/g)].length;
+  const proxyMatches = [...text.matchAll(new RegExp(redPct.replace('.', '\\.'), 'g'))].length;
   if (rel === 'README.md') {
     if (legacyMatches78 > 1 || legacyMatches79 > 1) {
       mismatches.push(`${rel}: 78.7% (${legacyMatches78}) or 79.5% (${legacyMatches79}) appears more than once (allowed once in Methodology only)`);
     }
-  } else if (legacyMatches78 > 0 || legacyMatches79 > 0) {
-    mismatches.push(`${rel}: contains non-headline token figure (78.7% or 79.5%)`);
+    if (proxyMatches !== 1) {
+      mismatches.push(`${rel}: chars/4 percentage ${redPct} appears ${proxyMatches} times (must appear once in Methodology table only)`);
+    }
+  } else if (legacyMatches78 > 0 || legacyMatches79 > 0 || (redPct !== measureRedPct && proxyMatches > 0)) {
+    mismatches.push(`${rel}: contains non-headline token figure (${redPct}, 78.7%, or 79.5%)`);
   }
 }
 
@@ -160,8 +164,8 @@ for (const extraRel of ['docs/VIDEO_KIT.md', 'docs/video/narration.txt', 'docs/v
   const full = path.join(ROOT_DIR, extraRel);
   if (fs.existsSync(full)) {
     const t = fs.readFileSync(full, 'utf8');
-    if (/78\.7%|79\.5%/.test(t)) {
-      mismatches.push(`${extraRel}: contains non-headline token figure (78.7% or 79.5%)`);
+    if (/78\.7%|79\.5%/.test(t) || (redPct !== measureRedPct && t.includes(redPct))) {
+      mismatches.push(`${extraRel}: contains non-headline token figure (${redPct}, 78.7%, or 79.5%)`);
     }
     if (/\[fill after run\]/i.test(t)) {
       mismatches.push(`${extraRel}: still contains unresolved [fill after run] placeholder`);
