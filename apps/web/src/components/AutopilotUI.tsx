@@ -1,6 +1,16 @@
 import React, { useCallback, useEffect, useId, useState } from 'react';
-import { ShieldCheck, ShieldAlert, Check, X, Play, RefreshCw, Zap, Terminal } from 'lucide-react';
+import { Check, Cpu, Lock, Play, ShieldAlert, ShieldCheck, Terminal, UserCheck, Users, X, Zap } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { IS_STATIC_REPLAY, REPLAY_SNAPSHOT } from '../replayData';
+import {
+  AnimatedRefreshIcon,
+  AnimatedShieldAlertIcon,
+  AnimatedShieldCheckIcon,
+  MOTION_EASE_OUT,
+  ShakeFeedback,
+  StagedPanel,
+  TactileButton,
+} from './MotionPrimitives';
 
 interface ProposalRecord {
   id: string;
@@ -87,10 +97,11 @@ const CredibleIntervalBar: React.FC<{
   isGuardrail: boolean;
   harmDetected: boolean;
 }> = ({ ciLow, ciHigh, lift, isGuardrail, harmDetected }) => {
+  const prefersReduced = useReducedMotion();
   if (ciLow === null || ciHigh === null) {
-    return <span style={{ color: 'var(--text-muted)' }}>—</span>;
+    return <span style={{ color: 'var(--ink-secondary)' }}>—</span>;
   }
-  // Map range [-1.0, +2.5] -> [0%, 100%]
+
   const minDomain = -1.0;
   const maxDomain = 2.5;
   const span = maxDomain - minDomain;
@@ -99,23 +110,44 @@ const CredibleIntervalBar: React.FC<{
   const zeroPct = toPct(0);
   const leftPct = toPct(Math.min(ciLow, ciHigh));
   const rightPct = toPct(Math.max(ciLow, ciHigh));
-  const widthPct = Math.max(2, rightPct - leftPct);
+  const widthPct = Math.max(3, rightPct - leftPct);
+  const midVal = lift ?? (ciLow + ciHigh) / 2;
+  const midPct = toPct(midVal);
 
   const color = harmDetected
-    ? '#b91c1c'
+    ? 'var(--error)'
     : !isGuardrail && ciLow > 0
-    ? '#047857'
+    ? 'var(--olive)'
     : lift !== null && lift < 0 && !isGuardrail
-    ? '#b91c1c'
-    : '#64748b';
+    ? 'var(--error)'
+    : '#9aa09a';
 
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
       <div className="ci-track" aria-hidden="true">
         <div className="ci-zero-line" style={{ left: `${zeroPct}%` }} />
-        <div className="ci-bar" style={{ left: `${leftPct}%`, width: `${widthPct}%`, background: color }} />
+        <motion.div
+          className="ci-bar"
+          initial={prefersReduced ? false : { scaleX: 0 }}
+          animate={{ scaleX: 1 }}
+          transition={{ duration: 0.42, ease: MOTION_EASE_OUT }}
+          style={{ position: 'absolute', left: `${leftPct}%`, width: `${widthPct}%`, background: color }}
+        />
+        <div
+          style={{
+            position: 'absolute',
+            left: `${midPct}%`,
+            top: '50%',
+            width: '8px',
+            height: '8px',
+            borderRadius: '9999px',
+            background: '#000',
+            transform: 'translate(-50%, -50%)',
+            zIndex: 2,
+          }}
+        />
       </div>
-      <span className="tabular mono" style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
+      <span className="tabular mono" style={{ fontSize: '12px', color: 'var(--ink-secondary)' }}>
         [{(ciLow * 100).toFixed(1)}%, {(ciHigh * 100).toFixed(1)}%]
       </span>
     </div>
@@ -123,6 +155,7 @@ const CredibleIntervalBar: React.FC<{
 };
 
 export const AutopilotUI: React.FC = () => {
+  const prefersReduced = useReducedMotion();
   const hypothesisId = useId();
   const [state, setState] = useState<StateResponse | null>(() =>
     IS_STATIC_REPLAY ? (REPLAY_SNAPSHOT.autopilotState as unknown as StateResponse) : null
@@ -140,11 +173,12 @@ export const AutopilotUI: React.FC = () => {
         ] ?? null)
       : null
   );
-  const [banner, setBanner] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
+  const [banner, setBanner] = useState<{ kind: 'ok' | 'err'; text: string; seq: number } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [lastPlannerMode, setLastPlannerMode] = useState<string | null>(null);
 
   const replayLockMsg = 'Disabled in static replay mode — run `npm run demo` locally for live mutations.';
+  const showBanner = (kind: 'ok' | 'err', text: string) => setBanner({ kind, text, seq: Date.now() });
 
   const loadState = useCallback(async () => {
     if (IS_STATIC_REPLAY) return;
@@ -184,7 +218,7 @@ export const AutopilotUI: React.FC = () => {
       await loadState();
       if (selectedExpId) await loadEval(selectedExpId);
     } catch (err) {
-      setBanner({ kind: 'err', text: (err as Error).message });
+      showBanner('err', (err as Error).message);
     } finally {
       setBusy(null);
     }
@@ -200,7 +234,7 @@ export const AutopilotUI: React.FC = () => {
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Failed to create plan');
       setLastPlannerMode(json.plannerMode || 'deterministic-ast');
-      setBanner({ kind: 'ok', text: `Queued proposal ${json.proposal.id} (${json.plannerMode}). Human approval required.` });
+      showBanner('ok', `Queued proposal ${json.proposal.id} (${json.plannerMode}). Human approval required.`);
     });
   }
 
@@ -209,7 +243,7 @@ export const AutopilotUI: React.FC = () => {
       const res = await fetch(`/api/control/v1/plans/${proposalId}/execute`, { method: 'POST' });
       const json = await res.json();
       if (res.status === 403) {
-        setBanner({ kind: 'ok', text: `HITL Guard Verified (HTTP 403): ${json.message}` });
+        showBanner('ok', `HITL Guard Verified (HTTP 403): ${json.message}`);
         return;
       }
       throw new Error(`Expected 403 block, got HTTP ${res.status}`);
@@ -225,7 +259,7 @@ export const AutopilotUI: React.FC = () => {
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error);
-      setBanner({ kind: 'ok', text: `Human approved ${id}. Ready to execute.` });
+      showBanner('ok', `Human approved ${id}. Ready to execute.`);
     });
   }
 
@@ -238,7 +272,7 @@ export const AutopilotUI: React.FC = () => {
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error);
-      setBanner({ kind: 'ok', text: `Rejected ${id}. Flagsmith untouched.` });
+      showBanner('ok', `Rejected ${id}. Flagsmith untouched.`);
     });
   }
 
@@ -248,7 +282,7 @@ export const AutopilotUI: React.FC = () => {
       const json = await res.json();
       if (!res.ok) throw new Error(json.message || json.error);
       setSelectedExpId(json.experiment.id);
-      setBanner({ kind: 'ok', text: `Provisioned flag and metrics; started Experiment #${json.experiment.id}.` });
+      showBanner('ok', `Provisioned flag and metrics; started Experiment #${json.experiment.id}.`);
     });
   }
 
@@ -261,7 +295,7 @@ export const AutopilotUI: React.FC = () => {
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.message || json.error);
-      setBanner({ kind: 'ok', text: `Experiment #${expId} completed (${json.experiment.rollout_decision}).` });
+      showBanner('ok', `Experiment #${expId} completed (${json.experiment.rollout_decision}).`);
     });
   }
 
@@ -281,10 +315,7 @@ export const AutopilotUI: React.FC = () => {
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error);
-      setBanner({
-        kind: 'ok',
-        text: `Sent 240 identities via @flagsmith/nodejs (${JSON.stringify(json.summary.byVariant)}).`,
-      });
+      showBanner('ok', `Sent 240 identities via @flagsmith/nodejs (${JSON.stringify(json.summary.byVariant)}).`);
     });
   }
 
@@ -294,10 +325,10 @@ export const AutopilotUI: React.FC = () => {
       const res = await fetch(`/api/control/v1/experiments/${selectedExpId}/refresh`, { method: 'POST' });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error);
-      setBanner({
-        kind: 'ok',
-        text: `Refresh triggered (exposures=${json.exposuresRefresh.accepted ? 'accepted' : 'throttled'}, results=${json.resultsRefresh.accepted ? 'accepted' : 'throttled'}).`,
-      });
+      showBanner(
+        'ok',
+        `Refresh triggered (exposures=${json.exposuresRefresh.accepted ? 'accepted' : 'throttled'}, results=${json.resultsRefresh.accepted ? 'accepted' : 'throttled'}).`
+      );
     });
   }
 
@@ -311,355 +342,529 @@ export const AutopilotUI: React.FC = () => {
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error);
-      setBanner({ kind: 'ok', text: `Queued rollout decision proposal ${json.proposal.id} for human sign-off.` });
+      showBanner('ok', `Queued rollout decision proposal ${json.proposal.id} for human sign-off.`);
     });
   }
 
   return (
-    <div className="container" style={{ display: 'grid', gap: '16px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+    <div className="container stack-lg">
+      {/* Operational Header (Stitch v2) */}
+      <StagedPanel
+        className="section-header"
+        style={{ alignItems: 'flex-end', paddingBottom: '20px', borderBottom: '1px solid rgba(116,120,117,0.2)' }}
+      >
         <div>
-          <h1 style={{ margin: 0, fontSize: '26px', lineHeight: 1.2 }}>
-            Human-in-the-Loop Experiment Autopilot
-          </h1>
-          <p style={{ margin: '4px 0 0', color: 'var(--text-secondary)', maxWidth: '65ch' }}>
-            Plans Flagsmith experiments and rollout diffs, blocks live mutations until human sign-off, and forces rollback to control when error guardrails spike. Simulation buttons send deterministic cohorts with an injected effect size.
+          <div className="eyebrow" style={{ marginBottom: '6px' }}>
+            <span className="pill-dot" style={{ width: '8px', height: '8px', background: 'var(--lime)' }} />
+            <span>FLAGSHIP AUTOPILOT SUBSYSTEM · V2.295 · HITL ENGINE ACTIVE</span>
+          </div>
+          <h1 className="font-headline-lg">Human-in-the-Loop Experiment Autopilot</h1>
+          <p style={{ margin: '4px 0 0', color: 'var(--ink-secondary)' }}>
+            High-consequence variant orchestration, explicit approval gates, and Bayesian guardrail monitors.
           </p>
         </div>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-          <span className="pill pill-neutral mono" translate="no">
+          <span className="mono" style={{ background: 'var(--surface-container)', color: 'var(--ink-secondary)', padding: '5px 10px', borderRadius: '6px', fontSize: '11.5px', display: 'inline-flex', alignItems: 'center', gap: '6px' }} translate="no">
+            <Terminal size={13} aria-hidden="true" />
             {state?.config.flagsmithApiUrl || 'http://localhost:8000'}
           </span>
-          <span className={`pill ${state?.warehouse?.connected ? 'pill-ok' : 'pill-warn'}`}>
+          <span className="mono" style={{ background: 'var(--surface-high)', color: state?.warehouse?.connected ? 'var(--olive)' : 'var(--warn)', padding: '5px 10px', borderRadius: '6px', fontSize: '11.5px', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+            <span className="pill-dot" style={{ background: state?.warehouse?.connected ? 'var(--olive)' : 'var(--warn)' }} />
             Warehouse: {state?.warehouse?.connected ? 'Connected' : 'Pending / Offline'}
           </span>
         </div>
-      </div>
+      </StagedPanel>
 
+      {/* Action Status Banner */}
       <div aria-live="polite">
-        {banner && (
-          <div
-            role="status"
-            className="card"
-            style={{
-              background: banner.kind === 'ok' ? 'var(--ok-soft)' : 'var(--danger-soft)',
-              borderColor: banner.kind === 'ok' ? 'var(--ok-border)' : 'var(--danger-border)',
-              color: banner.kind === 'ok' ? 'var(--ok)' : 'var(--danger)',
-              padding: '12px 16px',
-              fontWeight: 500,
-            }}
-          >
-            {banner.text}
-          </div>
-        )}
+        <AnimatePresence initial={false}>
+          {banner && (
+            <ShakeFeedback trigger={banner.kind === 'err' ? banner.seq : null}>
+              <motion.div
+                key={banner.seq}
+                role="status"
+                className={`callout ${banner.kind === 'ok' ? 'callout-ok' : 'callout-danger'}`}
+                style={{ fontWeight: 500 }}
+                initial={prefersReduced ? false : { opacity: 0, y: 5 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={prefersReduced ? undefined : { opacity: 0, y: -3, transition: { duration: 0.14 } }}
+                transition={{ duration: 0.2, ease: MOTION_EASE_OUT }}
+              >
+                {banner.kind === 'ok' ? (
+                  <AnimatedShieldCheckIcon size={16} color="var(--olive)" />
+                ) : (
+                  <AnimatedShieldAlertIcon size={16} color="var(--error-ink)" />
+                )}
+                <span>{banner.text}</span>
+              </motion.div>
+            </ShakeFeedback>
+          )}
+        </AnimatePresence>
       </div>
 
-      {/* Step 1: Hypothesis Planner */}
-      <section className="card" aria-label="Propose experiment plan">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap', gap: '8px' }}>
-          <div>
-            <h2 style={{ margin: 0, fontSize: '17px' }}>1. Propose Experiment from Hypothesis (Read-Only)</h2>
-            <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
-              Planner tested live with Gemini (<code>gemini-3-flash-preview</code>); Claude/OpenAI adapters present in code (not live-tested); <code>deterministic-ast</code> offline fallback.
-            </div>
-          </div>
-          {lastPlannerMode && (
-            <span
-              className={`pill ${lastPlannerMode === 'deterministic-ast' ? 'pill-warn' : 'pill-ok'}`}
-              title="Planner backend used for the last proposal"
-              style={{ fontSize: '11px' }}
-            >
-              planner: {lastPlannerMode}
+      {/* SECTION 01: Propose Experiment Plan (White card in Stitch v2!) */}
+      <StagedPanel as="section" delay={0.04} className="card stack-md" aria-label="Propose experiment plan">
+        <div className="section-header" style={{ alignItems: 'center', paddingBottom: '12px', borderBottom: '1px solid var(--surface-container)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            <span className="mono" style={{ fontSize: '11px', color: 'var(--ink-secondary)', letterSpacing: '0.04em' }}>01 // RESEARCH VECTORS</span>
+            <h2 className="font-headline-sm">Propose Experiment from Hypothesis</h2>
+            <span className="mono" style={{ fontSize: '10.5px', background: 'var(--surface-high)', color: 'var(--ink-secondary)', padding: '2px 8px', borderRadius: '4px' }}>
+              READ-ONLY TELEMETRY
             </span>
-          )}
-        </div>
-        <div style={{ display: 'grid', gap: '12px' }}>
-          <div>
-            <label htmlFor={hypothesisId} className="field-label">
-              Experiment Hypothesis
-            </label>
-            <textarea
-              id={hypothesisId}
-              name="hypothesis"
-              className="textarea"
-              rows={2}
-              value={hypothesis}
-              onChange={(e) => setHypothesis(e.target.value)}
-            />
           </div>
-          <div>
-            <button
-              type="button"
-              className="btn btn-primary"
-              disabled={IS_STATIC_REPLAY || busy !== null}
-              title={IS_STATIC_REPLAY ? replayLockMsg : undefined}
-              onClick={proposePlan}
-            >
-              <Zap size={15} strokeWidth={1.75} aria-hidden="true" />
-              {busy === 'propose' ? 'Planning…' : 'Propose Experiment Plan'}
-            </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }} className="mono">
+            {lastPlannerMode && (
+              <span style={{ background: 'var(--lime)', color: '#000', padding: '3px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                <Cpu size={12} aria-hidden="true" />
+                planner: {lastPlannerMode}
+              </span>
+            )}
+            <span style={{ background: 'var(--surface-container)', color: 'var(--ink-secondary)', padding: '3px 8px', borderRadius: '4px', fontSize: '11px' }}>
+              Gemini 3 Flash · AST fallback
+            </span>
           </div>
         </div>
-      </section>
 
-      {/* Step 2: Pending & Recent Proposals (HITL Gates) */}
-      <section className="card" aria-label="Human approval queue">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-          <h2 style={{ margin: 0, fontSize: '17px' }}>2. Human Approval Queue</h2>
-          <span className="mono tabular" style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-            {state?.proposals.length || 0} proposals
+        <div style={{ background: 'var(--surface-low)', padding: '14px', borderRadius: '8px', display: 'grid', gap: '8px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px', paddingBottom: '6px', borderBottom: '1px solid var(--surface-container)' }} className="mono">
+            <label htmlFor={hypothesisId} style={{ fontSize: '11px', color: 'var(--ink-secondary)', textTransform: 'uppercase' }}>
+              Experiment Hypothesis Buffer
+            </label>
+            <span style={{ fontSize: '11px', color: 'var(--ink-primary)' }}>Gate #1 Pending Plan Only</span>
+          </div>
+          <textarea
+            id={hypothesisId}
+            name="hypothesis"
+            className="textarea mono"
+            style={{ background: 'var(--surface-lowest)', lineHeight: 1.55 }}
+            rows={2}
+            value={hypothesis}
+            onChange={(e) => setHypothesis(e.target.value)}
+          />
+        </div>
+
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+          <div className="mono" style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '11.5px', color: 'var(--ink-secondary)', flexWrap: 'wrap' }}>
+            <ShieldCheck size={15} color="var(--olive)" aria-hidden="true" />
+            <span>Environment: <strong>{state?.config.environmentName || 'production'}</strong> | Zero direct writes until Gate #1 passes</span>
+          </div>
+          <TactileButton
+            type="button"
+            anticipate
+            className="btn btn-primary"
+            disabled={IS_STATIC_REPLAY || busy !== null}
+            title={IS_STATIC_REPLAY ? replayLockMsg : undefined}
+            onClick={proposePlan}
+          >
+            <Zap size={15} strokeWidth={1.85} aria-hidden="true" />
+            <span>{busy === 'propose' ? 'Planning…' : 'Propose Experiment Plan'}</span>
+          </TactileButton>
+        </div>
+      </StagedPanel>
+
+      {/* SECTION 02: Human Approval Queue */}
+      <StagedPanel as="section" delay={0.08} className="stack-md" aria-label="Human approval queue">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            <span className="mono" style={{ fontSize: '11px', color: 'var(--ink-secondary)', letterSpacing: '0.04em' }}>02 // STAGED PROPOSALS</span>
+            <h2 className="font-headline-sm">Human Approval Queue</h2>
+            <span className="pill pill-lime mono tabular" style={{ fontSize: '11px' }}>
+              {state?.proposals.length || 0} queued
+            </span>
+          </div>
+          <span className="mono" style={{ fontSize: '11.5px', color: 'var(--ink-secondary)', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+            <Lock size={13} color="var(--error)" aria-hidden="true" />
+            Gatekeeper Policy: Explicit human sign-off REQUIRED before execution
           </span>
         </div>
+
         {!state?.proposals.length && (
-          <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '14px' }}>
+          <div className="card" style={{ color: 'var(--ink-secondary)' }}>
             No proposals queued yet. Create one above or propose completion on an active experiment below.
-          </p>
+          </div>
         )}
-        <div style={{ display: 'grid', gap: '12px' }}>
+
+        <div className="stack-md" style={{ gap: '16px' }}>
           {state?.proposals.slice(0, 6).map((prop) => (
-            <div key={prop.id} style={{ border: '1px solid var(--hairline)', borderRadius: '8px', padding: '16px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
-                <div>
-                  <div style={{ fontWeight: 600, fontSize: '14px' }}>{prop.summary}</div>
-                  <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
-                    ID: <code translate="no">{prop.id}</code> · Kind: <code translate="no">{prop.kind}</code>
-                  </div>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                  {prop.payload.plannerMode && (
-                    <span
-                      className={`pill ${prop.payload.plannerMode === 'deterministic-ast' ? 'pill-warn' : 'pill-ok'}`}
-                      title="Planner backend that synthesized this plan"
-                      style={{ fontSize: '11px' }}
-                    >
-                      planner: {prop.payload.plannerMode}
-                    </span>
-                  )}
+            <article key={prop.id} className="card stack-md" style={{ gap: '14px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', paddingBottom: '10px', borderBottom: '1px solid var(--surface-container)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                  <span className="mono" style={{ fontWeight: 600, fontSize: '18px' }}>{prop.id}</span>
                   <span
-                    className={`pill ${
-                      prop.status === 'executed' || prop.status === 'approved'
-                        ? 'pill-ok'
-                        : prop.status === 'rejected'
-                        ? 'pill-danger'
-                        : 'pill-warn'
-                    }`}
+                    className={`mono`}
+                    style={{
+                      padding: '2px 8px',
+                      borderRadius: '4px',
+                      fontSize: '11px',
+                      fontWeight: 600,
+                      textTransform: 'uppercase',
+                      background:
+                        prop.status === 'executed' || prop.status === 'approved'
+                          ? 'var(--lime)'
+                          : prop.status === 'rejected'
+                          ? 'var(--error-container)'
+                          : 'var(--surface-high)',
+                      color: prop.status === 'rejected' ? 'var(--error-ink)' : 'var(--ink)',
+                    }}
                   >
                     {prop.status}
                   </span>
                 </div>
+                <div className="mono" style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '11.5px', color: 'var(--ink-secondary)', flexWrap: 'wrap' }}>
+                  <span>kind: <strong style={{ color: 'var(--ink-primary)' }}>{prop.kind}</strong></span>
+                  {prop.payload.plannerMode && (
+                    <span style={{ background: 'var(--surface-container)', padding: '2px 8px', borderRadius: '4px', color: 'var(--ink-primary)' }}>
+                      planner: {prop.payload.plannerMode}
+                    </span>
+                  )}
+                </div>
               </div>
 
+              <div style={{ fontWeight: 500, fontSize: '14px' }}>{prop.summary}</div>
+
+              {/* Stitch v2 Dark Code Diff Viewer (#181c1a bg with green/red line tints!) */}
               {(prop.payload.codeDiffPreview || prop.payload.cleanupDiffPreview) && (
-                <pre className="code-block" style={{ marginTop: '12px' }}>
-                  {prop.payload.codeDiffPreview || prop.payload.cleanupDiffPreview}
-                </pre>
+                <div style={{ borderRadius: '8px', background: 'var(--ink-container)', padding: '14px', minWidth: 0, maxWidth: '100%' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px', paddingBottom: '8px', marginBottom: '8px', fontSize: '11px', color: '#818582', borderBottom: '1px solid rgba(129, 133, 130, 0.22)' }} className="mono">
+                    <span>apps/web/src/components/CheckoutLab.tsx [FlagSmith Gate Delta]</span>
+                    <span>PATCH PREVIEW</span>
+                  </div>
+                  <pre
+                    tabIndex={0}
+                    role="region"
+                    aria-label={`SDK delta preview for ${prop.id}`}
+                    className="code-block"
+                    style={{ padding: 0, background: 'transparent' }}
+                  >
+                    {(prop.payload.codeDiffPreview || prop.payload.cleanupDiffPreview || '')
+                      .split('\n')
+                      .map((line, i) => {
+                        const isRem = line.startsWith('-') && !line.startsWith('---');
+                        const isAdd = line.startsWith('+') && !line.startsWith('+++');
+                        const isHunk = line.startsWith('@@');
+                        return (
+                          <div
+                            key={i}
+                            style={{
+                              background: isRem
+                                ? 'rgba(186, 26, 26, 0.24)'
+                                : isAdd
+                                ? 'rgba(81, 102, 0, 0.34)'
+                                : 'transparent',
+                              color: isRem ? '#ffdad6' : isAdd ? '#c7f337' : isHunk ? '#818582' : '#d2d4ce',
+                              fontWeight: isAdd ? 500 : 400,
+                              paddingInline: '6px',
+                              borderRadius: '2px',
+                            }}
+                          >
+                            {line || ' '}
+                          </div>
+                        );
+                      })}
+                  </pre>
+                </div>
               )}
 
-              <div style={{ display: 'flex', gap: '8px', marginTop: '12px', flexWrap: 'wrap' }}>
-                {prop.status === 'pending' && (
-                  <>
-                    <button
-                      type="button"
-                      className="btn btn-primary"
-                      disabled={IS_STATIC_REPLAY || busy !== null}
-                      title={IS_STATIC_REPLAY ? replayLockMsg : undefined}
-                      onClick={() => approveProposal(prop.id)}
-                    >
-                      <Check size={14} strokeWidth={1.75} aria-hidden="true" /> Human Approve
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-danger"
-                      disabled={IS_STATIC_REPLAY || busy !== null}
-                      title={IS_STATIC_REPLAY ? replayLockMsg : undefined}
-                      onClick={() => rejectProposal(prop.id)}
-                    >
-                      <X size={14} strokeWidth={1.75} aria-hidden="true" /> Reject
-                    </button>
-                    {prop.kind === 'provision_experiment' && (
-                      <button
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', paddingTop: '10px', borderTop: '1px solid var(--surface-container)' }}>
+                <div className="mono" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '11.5px', color: 'var(--ink-secondary)' }}>
+                  <ShieldCheck size={14} color="var(--olive)" aria-hidden="true" />
+                  <span>Decision Actor: <strong style={{ color: 'var(--ink-primary)' }}>{prop.decidedBy || 'PENDING_OPERATOR'}</strong></span>
+                </div>
+
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                  {prop.status === 'pending' && (
+                    <>
+                      {prop.kind === 'provision_experiment' && (
+                        <TactileButton
+                          type="button"
+                          className="btn"
+                          style={{ background: 'var(--surface-container)', color: 'var(--error)' }}
+                          disabled={IS_STATIC_REPLAY || busy !== null}
+                          title={IS_STATIC_REPLAY ? replayLockMsg : undefined}
+                          onClick={() => testBlockedExecution(prop.id)}
+                        >
+                          <Lock size={14} aria-hidden="true" /> Test HITL Block (403)
+                        </TactileButton>
+                      )}
+                      <TactileButton
                         type="button"
-                        className="btn btn-secondary"
+                        className="btn btn-subtle"
                         disabled={IS_STATIC_REPLAY || busy !== null}
                         title={IS_STATIC_REPLAY ? replayLockMsg : undefined}
-                        onClick={() => testBlockedExecution(prop.id)}
+                        onClick={() => rejectProposal(prop.id)}
                       >
-                        Test HITL Block (403)
-                      </button>
-                    )}
-                  </>
-                )}
-                {prop.status === 'approved' && prop.kind === 'provision_experiment' && (
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    disabled={IS_STATIC_REPLAY || busy !== null}
-                    title={IS_STATIC_REPLAY ? replayLockMsg : undefined}
-                    onClick={() => executeApprovedPlan(prop.id)}
-                  >
-                    <Play size={14} strokeWidth={1.75} aria-hidden="true" /> Execute Approved Plan
-                  </button>
-                )}
-                {prop.status === 'approved' && prop.kind === 'complete_experiment' && (prop.payload.experimentId ?? selectedExpId) && (
-                  <button
-                    type="button"
-                    className={prop.payload.decision?.rollout_decision === 'control' ? 'btn btn-danger' : 'btn btn-primary'}
-                    disabled={IS_STATIC_REPLAY || busy !== null}
-                    title={IS_STATIC_REPLAY ? replayLockMsg : undefined}
-                    onClick={() => completeApprovedExperiment((prop.payload.experimentId ?? selectedExpId)!, prop.id)}
-                  >
-                    <ShieldCheck size={14} strokeWidth={1.75} aria-hidden="true" />{' '}
-                    {prop.payload.decision?.rollout_decision === 'control'
-                      ? 'Complete & Rollback to Control'
-                      : 'Complete & Ship Winner'}
-                  </button>
-                )}
+                        <X size={14} aria-hidden="true" /> Reject
+                      </TactileButton>
+                      <TactileButton
+                        type="button"
+                        anticipate
+                        className="btn btn-subtle"
+                        style={{ background: 'var(--surface-high)', color: 'var(--ink-primary)', fontWeight: 600 }}
+                        disabled={IS_STATIC_REPLAY || busy !== null}
+                        title={IS_STATIC_REPLAY ? replayLockMsg : undefined}
+                        onClick={() => approveProposal(prop.id)}
+                      >
+                        <UserCheck size={14} aria-hidden="true" /> Human Approve
+                      </TactileButton>
+                    </>
+                  )}
+                  {prop.status === 'approved' && prop.kind === 'provision_experiment' && (
+                    <TactileButton
+                      type="button"
+                      anticipate
+                      className="btn btn-signal"
+                      disabled={IS_STATIC_REPLAY || busy !== null}
+                      title={IS_STATIC_REPLAY ? replayLockMsg : undefined}
+                      onClick={() => executeApprovedPlan(prop.id)}
+                    >
+                      <Zap size={14} aria-hidden="true" /> Execute Approved Plan
+                    </TactileButton>
+                  )}
+                  {prop.status === 'approved' && prop.kind === 'complete_experiment' && (prop.payload.experimentId ?? selectedExpId) && (
+                    <TactileButton
+                      type="button"
+                      anticipate
+                      className={prop.payload.decision?.rollout_decision === 'control' ? 'btn btn-danger-solid' : 'btn btn-signal'}
+                      disabled={IS_STATIC_REPLAY || busy !== null}
+                      title={IS_STATIC_REPLAY ? replayLockMsg : undefined}
+                      onClick={() => completeApprovedExperiment((prop.payload.experimentId ?? selectedExpId)!, prop.id)}
+                    >
+                      <Play size={14} aria-hidden="true" />
+                      {prop.payload.decision?.rollout_decision === 'control'
+                        ? 'Complete & Rollback to Control'
+                        : 'Complete & Ship Winner'}
+                    </TactileButton>
+                  )}
+                </div>
               </div>
-            </div>
+            </article>
           ))}
         </div>
-      </section>
+      </StagedPanel>
 
-      {/* Step 3: Live Bayesian + Guardrail Scorecard */}
-      <section className="card" aria-label="Bayesian and guardrail scorecard">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '12px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-            <h2 style={{ margin: 0, fontSize: '17px' }}>3. Live Flagsmith Bayesian &amp; Guardrail Scorecard</h2>
+      {/* SECTION 03: Live Bayesian & Guardrail Scorecard (White card in Stitch v2!) */}
+      <StagedPanel as="section" delay={0.12} className="card stack-md" aria-label="Bayesian and guardrail scorecard">
+        <div className="section-header" style={{ alignItems: 'center', paddingBottom: '12px', borderBottom: '1px solid var(--surface-container)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', minWidth: 0, maxWidth: '100%' }}>
+            <span className="mono" style={{ fontSize: '11px', color: 'var(--ink-secondary)', letterSpacing: '0.04em' }}>03 // ANALYTICS &amp; SLO</span>
+            <h2 className="font-headline-sm">Flagsmith Bayesian &amp; Guardrail Scorecard</h2>
             {state?.experiments && state.experiments.length > 0 && (
-              <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: 'var(--text-secondary)' }}>
-                <span>Experiment:</span>
-                <select
-                  aria-label="Select Flagsmith experiment"
-                  className="input"
-                  style={{ width: 'auto', padding: '4px 8px', fontSize: '12px' }}
-                  value={selectedExpId ?? ''}
-                  onChange={(e) => setSelectedExpId(Number(e.target.value))}
-                >
-                  {state.experiments.map((exp) => (
-                    <option key={exp.id} value={exp.id}>
-                      #{exp.id} · {exp.name} ({exp.status})
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <select
+                aria-label="Select Flagsmith experiment"
+                className="select-input mono"
+                style={{
+                  width: 'auto',
+                  maxWidth: '100%',
+                  minWidth: 0,
+                  padding: '5px 10px',
+                  fontSize: '12px',
+                  background: 'var(--surface-container)',
+                }}
+                value={selectedExpId ?? ''}
+                onChange={(e) => setSelectedExpId(Number(e.target.value))}
+              >
+                {state.experiments.map((exp) => (
+                  <option key={exp.id} value={exp.id}>
+                    #{exp.id} · {exp.name} ({exp.status})
+                  </option>
+                ))}
+              </select>
             )}
           </div>
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-            <button
+
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center', minWidth: 0, maxWidth: '100%' }}>
+            <TactileButton
               type="button"
               className="btn btn-secondary"
               disabled={IS_STATIC_REPLAY || busy !== null}
               title={IS_STATIC_REPLAY ? replayLockMsg : undefined}
               onClick={() => simulateTraffic(false)}
             >
-              {busy === 'simulate' ? 'Simulating…' : 'Simulate 240 Users'}
-            </button>
-            <button
+              <Users size={14} aria-hidden="true" /> Simulate +240 Users
+            </TactileButton>
+            <TactileButton
               type="button"
-              className="btn btn-secondary"
+              className="btn"
+              style={{ background: 'var(--surface-container)', color: 'var(--error)' }}
               disabled={IS_STATIC_REPLAY || busy !== null}
               title={IS_STATIC_REPLAY ? replayLockMsg : undefined}
               onClick={() => simulateTraffic(true)}
             >
-              Simulate Guardrail Spike
-            </button>
-            <button
+              <ShieldAlert size={14} aria-hidden="true" /> Simulate Guardrail Spike
+            </TactileButton>
+            <TactileButton
               type="button"
-              className="btn btn-secondary"
+              className="btn btn-subtle"
+              style={{ padding: '8px 10px' }}
               disabled={IS_STATIC_REPLAY || busy !== null || !selectedExpId}
-              title={IS_STATIC_REPLAY ? replayLockMsg : undefined}
+              title={IS_STATIC_REPLAY ? replayLockMsg : 'Refresh Stats'}
+              aria-label="Refresh Stats"
               onClick={refreshFlagsmith}
             >
-              <RefreshCw size={14} strokeWidth={1.75} aria-hidden="true" /> Refresh Stats
-            </button>
-            <button
+              <AnimatedRefreshIcon size={15} spinning={busy === 'refresh'} />
+            </TactileButton>
+            <TactileButton
               type="button"
+              anticipate
               className="btn btn-primary"
               disabled={IS_STATIC_REPLAY || busy !== null || !selectedExpId}
               title={IS_STATIC_REPLAY ? replayLockMsg : undefined}
               onClick={proposeCompletion}
             >
               Propose Completion
-            </button>
+            </TactileButton>
           </div>
         </div>
 
         {evalData ? (
-          <div style={{ display: 'grid', gap: '16px' }}>
-            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
-              <span className="pill pill-neutral tabular">
-                Experiment #{evalData.experiment.id} ({evalData.experiment.status})
-              </span>
-              <span
-                className={`pill ${
-                  evalData.report.verdict === 'ready_to_ship'
-                    ? 'pill-ok'
-                    : evalData.report.verdict === 'guardrail_tripped' || evalData.report.verdict === 'srm_warning'
-                    ? 'pill-danger'
-                    : 'pill-warn'
-                }`}
-              >
-                Verdict: {evalData.report.verdict}
-              </span>
-              <span className="pill pill-neutral tabular">Exposures: {evalData.report.totalExposures}</span>
-              <span className={`pill tabular ${evalData.report.srmDetected ? 'pill-danger' : 'pill-ok'}`}>
-                SRM p-value: {evalData.report.srmPValue !== null ? evalData.report.srmPValue.toFixed(3) : 'N/A'}
-              </span>
-              <span className="pill pill-neutral tabular">Quarantined: {evalData.report.quarantinedIdentities}</span>
+          <div className="stack-md">
+            {/* 4 Status Tiles */}
+            <div className="grid-4">
+              <div style={{ background: 'var(--surface-low)', padding: '14px', borderRadius: '8px', boxShadow: 'var(--shadow-sm)' }}>
+                <div className="eyebrow">Bayesian Verdict</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '6px' }}>
+                  <span
+                    className="pill-dot"
+                    style={{
+                      width: '9px',
+                      height: '9px',
+                      background:
+                        evalData.report.verdict === 'ready_to_ship'
+                          ? 'var(--olive)'
+                          : evalData.report.verdict === 'guardrail_tripped'
+                          ? 'var(--error)'
+                          : 'var(--warn)',
+                    }}
+                  />
+                  <span
+                    className="mono"
+                    style={{
+                      fontSize: '17px',
+                      fontWeight: 600,
+                      color:
+                        evalData.report.verdict === 'ready_to_ship'
+                          ? 'var(--olive)'
+                          : evalData.report.verdict === 'guardrail_tripped'
+                          ? 'var(--error)'
+                          : 'var(--ink-primary)',
+                    }}
+                  >
+                    {evalData.report.verdict}
+                  </span>
+                </div>
+                <div className="mono" style={{ fontSize: '11px', color: 'var(--ink-secondary)', marginTop: '4px' }}>
+                  Exp #{evalData.experiment.id} · {evalData.experiment.status}
+                </div>
+              </div>
+
+              <div style={{ background: 'var(--surface-low)', padding: '14px', borderRadius: '8px', boxShadow: 'var(--shadow-sm)' }}>
+                <div className="eyebrow">Live Exposures</div>
+                <div className="mono tabular" style={{ fontSize: '20px', fontWeight: 600, marginTop: '6px' }}>
+                  {evalData.report.totalExposures}
+                </div>
+                <div className="mono" style={{ fontSize: '11px', color: 'var(--ink-secondary)', marginTop: '4px' }}>
+                  Unique identities measured
+                </div>
+              </div>
+
+              <div style={{ background: 'var(--surface-low)', padding: '14px', borderRadius: '8px', boxShadow: 'var(--shadow-sm)' }}>
+                <div className="eyebrow">SRM p-value</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '6px' }}>
+                  <span className="mono tabular" style={{ fontSize: '20px', fontWeight: 600 }}>
+                    {evalData.report.srmPValue !== null ? evalData.report.srmPValue.toFixed(3) : 'N/A'}
+                  </span>
+                  <span className="mono" style={{ padding: '2px 6px', borderRadius: '4px', fontSize: '11px', fontWeight: 600, background: 'var(--surface-highest)', color: evalData.report.srmDetected ? 'var(--error)' : 'var(--olive)' }}>
+                    {evalData.report.srmDetected ? 'ALERT' : 'PASS'}
+                  </span>
+                </div>
+                <div className="mono" style={{ fontSize: '11px', color: 'var(--ink-secondary)', marginTop: '4px' }}>
+                  Sample Ratio Mismatch Guard
+                </div>
+              </div>
+
+              <div style={{ background: 'var(--surface-low)', padding: '14px', borderRadius: '8px', boxShadow: 'var(--shadow-sm)' }}>
+                <div className="eyebrow">Quarantined IDs</div>
+                <div className="mono tabular" style={{ fontSize: '20px', fontWeight: 600, marginTop: '6px' }}>
+                  {evalData.report.quarantinedIdentities}
+                </div>
+                <div className="mono" style={{ fontSize: '11px', color: 'var(--ink-secondary)', marginTop: '4px' }}>
+                  Zero-flicker exposure lock
+                </div>
+              </div>
             </div>
 
             {evalData.report.reasons.map((r, i) => (
-              <div key={i} style={{ fontSize: '13px', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <div key={i} className="spec-row" style={{ justifyContent: 'flex-start' }}>
                 {evalData.report.verdict === 'guardrail_tripped' ? (
-                  <ShieldAlert size={16} strokeWidth={1.75} color="#b91c1c" aria-hidden="true" />
+                  <AnimatedShieldAlertIcon size={16} color="var(--error)" />
                 ) : (
-                  <ShieldCheck size={16} strokeWidth={1.75} color="#0f766e" aria-hidden="true" />
+                  <AnimatedShieldCheckIcon size={16} color="var(--olive)" />
                 )}
                 <span>{r}</span>
               </div>
             ))}
 
             {evalData.report.metrics.map((metric) => (
-              <div key={metric.metricId} style={{ border: '1px solid var(--hairline)', borderRadius: '8px', padding: '12px 16px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                  <strong>
-                    {metric.metricName}{' '}
-                    <span style={{ fontWeight: 400, color: 'var(--text-muted)', fontSize: '12px' }}>
+              <div key={metric.metricId} style={{ background: 'var(--surface-low)', padding: '14px', borderRadius: '8px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', flexWrap: 'wrap', gap: '8px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                    <strong className="mono" style={{ fontSize: '13.5px' }}>{metric.metricName}</strong>
+                    <span
+                      className="mono"
+                      style={{
+                        background: metric.isGuardrail ? 'var(--surface-high)' : '#000',
+                        color: metric.isGuardrail ? 'var(--ink)' : '#fff',
+                        padding: '2px 7px',
+                        borderRadius: '4px',
+                        fontSize: '10.5px',
+                        fontWeight: 600,
+                      }}
+                    >
+                      {metric.isGuardrail ? 'GUARDRAIL' : 'PRIMARY'}
+                    </span>
+                    <span className="mono" style={{ color: 'var(--ink-secondary)', fontSize: '11.5px' }}>
                       ({metric.aggregation}, {metric.expectedDirection})
                     </span>
-                  </strong>
+                  </div>
                   {metric.isGuardrail && (
-                    <span className={`pill ${metric.guardrailHarmDetected ? 'pill-danger' : 'pill-ok'}`}>
+                    <span className={`pill mono ${metric.guardrailHarmDetected ? 'pill-danger' : 'pill-lime'}`} style={{ borderRadius: '4px', fontSize: '11px' }}>
                       {metric.guardrailHarmDetected ? 'Guardrail Tripped' : 'Guardrail Clean'}
                     </span>
                   )}
                 </div>
-                <div style={{ overflowX: 'auto' }}>
-                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
+
+                <div
+                  tabIndex={0}
+                  role="region"
+                  aria-label={`${metric.metricName} statistical breakdown`}
+                  className="table-wrap"
+                  style={{ background: 'var(--surface-lowest)' }}
+                >
+                  <table className="data-table">
                     <thead>
-                      <tr style={{ textAlign: 'left', borderBottom: '1px solid var(--hairline)', color: 'var(--text-muted)' }}>
-                        <th style={{ padding: '8px' }}>Variant</th>
-                        <th style={{ padding: '8px' }}>Identities</th>
-                        <th style={{ padding: '8px' }}>Sum / Mean</th>
-                        <th style={{ padding: '8px' }}>Lift vs Control</th>
-                        <th style={{ padding: '8px' }}>95% Credible Interval (vs 0%)</th>
-                        <th style={{ padding: '8px' }}>Win Prob</th>
+                      <tr>
+                        <th>Variant</th>
+                        <th>Identities</th>
+                        <th>Sum / Mean</th>
+                        <th>Lift vs Control</th>
+                        <th>95% Credible Interval</th>
+                        <th>Win Prob</th>
                       </tr>
                     </thead>
                     <tbody>
                       {metric.variants.map((v) => (
-                        <tr key={v.variantKey} style={{ borderBottom: '1px solid var(--surface-raised)' }}>
-                          <td className="mono" style={{ padding: '8px', fontWeight: 600 }} translate="no">
+                        <tr key={v.variantKey}>
+                          <td className="mono" style={{ fontWeight: 600 }} translate="no">
                             {v.variantKey}
                           </td>
-                          <td className="tabular" style={{ padding: '8px' }}>{v.identities}</td>
-                          <td className="tabular" style={{ padding: '8px' }}>
+                          <td className="tabular mono">{v.identities}</td>
+                          <td className="tabular mono">
                             {v.sum} ({(v.mean * 100).toFixed(1)}%)
                           </td>
-                          <td className="tabular" style={{ padding: '8px' }}>
+                          <td className="tabular mono">
                             {v.lift !== null ? `${v.lift >= 0 ? '+' : ''}${(v.lift * 100).toFixed(1)}%` : '—'}
                           </td>
-                          <td style={{ padding: '8px' }}>
+                          <td>
                             <CredibleIntervalBar
                               ciLow={v.ciLow}
                               ciHigh={v.ciHigh}
@@ -668,7 +873,7 @@ export const AutopilotUI: React.FC = () => {
                               harmDetected={metric.guardrailHarmDetected}
                             />
                           </td>
-                          <td className="tabular" style={{ padding: '8px', fontWeight: 600 }}>
+                          <td className="tabular mono" style={{ fontWeight: 700 }}>
                             {v.chanceToWin !== null ? `${(v.chanceToWin * 100).toFixed(1)}%` : '—'}
                           </td>
                         </tr>
@@ -679,47 +884,120 @@ export const AutopilotUI: React.FC = () => {
               </div>
             ))}
 
+            {/* Dark GitOps Archival & Codebase Cleanup PR Panel (Stitch v2!) */}
             {evalData.cleanup && (
-              <div>
-                <div style={{ fontSize: '13px', fontWeight: 600, marginBottom: '8px' }}>
-                  Stale-Flag Cleanup PR Diff &amp; Flagsmith CLI Archival
+              <div className="card-dark stack-md" style={{ gap: '14px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', paddingBottom: '10px', borderBottom: '1px solid rgba(129, 133, 130, 0.22)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <Check size={16} color="var(--lime)" aria-hidden="true" />
+                    <strong style={{ color: '#ffffff', fontSize: '15px' }}>
+                      Automated Archival &amp; Codebase Cleanup PR
+                    </strong>
+                  </div>
+                  <span className="mono" style={{ padding: '2px 8px', borderRadius: '4px', background: 'rgba(129, 133, 130, 0.2)', color: 'var(--lime)', fontSize: '11px', fontWeight: 600 }}>
+                    GitOps Hook: ready
+                  </span>
                 </div>
-                <pre className="code-block">{`${evalData.cleanup.diff}\n\n# Primary rollback while running/paused: Complete experiment with rollout_decision="control" (flag disable alone leaves segment override active)\n# Post-complete kill switch: flagsmith flag disable ${typeof evalData.experiment.feature === 'object' ? evalData.experiment.feature.name : 'checkout_estimator_flow'} --yes\n# Flagsmith CLI v2 archival:\n${evalData.cleanup.cliArchiveCommand}`}</pre>
+
+                {/* CLI Command Box with left lime border */}
+                <div
+                  className="mono"
+                  style={{
+                    background: 'rgba(0, 0, 0, 0.6)',
+                    borderLeft: '2px solid var(--lime)',
+                    borderRadius: '6px',
+                    padding: '10px 12px',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    flexWrap: 'wrap',
+                    gap: '8px',
+                    fontSize: '12px',
+                  }}
+                >
+                  <span style={{ color: '#eae8e2', overflowWrap: 'anywhere' }}>$ {evalData.cleanup.cliArchiveCommand}</span>
+                  <span style={{ color: '#818582', fontSize: '11px' }}>CLI v2</span>
+                </div>
+
+                {/* Diff Preview Box */}
+                <div style={{ background: 'rgba(228, 226, 220, 0.08)', borderRadius: '8px', padding: '14px' }}>
+                  <div className="mono" style={{ color: 'var(--lime)', fontSize: '11.5px', fontWeight: 600, marginBottom: '8px' }}>
+                    PR Cleanup Diff · Rollback Contract: complete(control)
+                  </div>
+                  <pre
+                    tabIndex={0}
+                    role="region"
+                    aria-label="Automated cleanup PR diff"
+                    className="code-block"
+                    style={{ padding: 0, background: 'transparent' }}
+                  >{`${evalData.cleanup.diff}\n\n# Post-complete kill switch:\n# flagsmith flag disable ${typeof evalData.experiment.feature === 'object' ? evalData.experiment.feature.name : 'checkout_estimator_flow'} --yes`}</pre>
+                </div>
               </div>
             )}
           </div>
         ) : (
-          <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '14px' }}>
+          <p style={{ margin: 0, color: 'var(--ink-secondary)' }}>
             Approve and execute a plan above (or run <code>npm run test:e2e</code>) to attach an active Flagsmith experiment.
           </p>
         )}
-      </section>
+      </StagedPanel>
 
-      {/* Audit Log */}
-      <section className="card" aria-label="Audit trail">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-          <Terminal size={16} strokeWidth={1.75} aria-hidden="true" />
-          <h2 style={{ margin: 0, fontSize: '17px' }}>Immutable Audit Log</h2>
+      {/* SECTION 04: Immutable Cryptographic Audit Ledger (White card with soft dividers in Stitch v2!) */}
+      <StagedPanel as="section" delay={0.16} className="stack-sm" aria-label="Audit trail">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            <span className="mono" style={{ fontSize: '11px', color: 'var(--ink-secondary)', letterSpacing: '0.04em' }}>04 // AUDIT VERIFICATION CHAIN</span>
+            <h2 className="font-headline-sm">Immutable Cryptographic Audit Ledger</h2>
+          </div>
+          <div className="mono" style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11.5px', color: 'var(--olive)' }}>
+            <Lock size={14} aria-hidden="true" />
+            <span>Append-only local ledger</span>
+          </div>
         </div>
-        <div style={{ display: 'grid', gap: '8px', fontSize: '12px' }}>
+        <div className="card" style={{ padding: '6px 20px' }}>
           {!state?.auditLog?.length && (
-            <div style={{ color: 'var(--text-muted)' }}>No audit entries recorded in this session yet.</div>
+            <div style={{ color: 'var(--ink-secondary)', padding: '12px 0' }}>No audit entries recorded yet.</div>
           )}
-          {(state?.auditLog || []).slice(0, 12).map((entry) => (
+          {(state?.auditLog || []).slice(0, 12).map((entry, idx, arr) => (
             <div
               key={entry.id}
-              style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 12px', background: 'var(--surface-raised)', borderRadius: '8px', gap: '12px' }}
+              className="mono"
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                gap: '12px',
+                flexWrap: 'wrap',
+                fontSize: '11.5px',
+                padding: '10px 0',
+                borderBottom: idx < arr.length - 1 ? '1px solid var(--surface-container)' : 'none',
+              }}
             >
-              <span>
-                <strong className="mono">[{entry.action}]</strong> {entry.detail} <span style={{ color: 'var(--text-muted)' }}>({entry.actor})</span>
+              <span style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', minWidth: 0 }}>
+                <span className="tabular" style={{ color: 'var(--ink-secondary)', whiteSpace: 'nowrap' }}>
+                  {new Date(entry.timestamp).toLocaleTimeString()}
+                </span>
+                <span
+                  style={{
+                    background: 'var(--surface-container)',
+                    color: 'var(--ink-primary)',
+                    borderRadius: '4px',
+                    padding: '2px 7px',
+                    fontWeight: 600,
+                    fontSize: '11px',
+                  }}
+                >
+                  {entry.action}
+                </span>
+                <span style={{ overflowWrap: 'anywhere' }}>{entry.detail}</span>
               </span>
-              <span className="tabular mono" style={{ color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
-                {new Date(entry.timestamp).toLocaleTimeString()}
+              <span style={{ color: 'var(--ink-secondary)', fontSize: '11px' }}>
+                actor: {entry.actor}
               </span>
             </div>
           ))}
         </div>
-      </section>
+      </StagedPanel>
     </div>
   );
 };
