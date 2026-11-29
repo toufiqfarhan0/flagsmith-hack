@@ -19,6 +19,29 @@ That's why we built **FlagShip**: a human-gated control plane, 14-tool MCP serve
   <strong>Watch the full 2:43 end-to-end walkthrough on YouTube: <a href="https://youtu.be/sTQ1p61NqiQ">https://youtu.be/sTQ1p61NqiQ</a></strong>
 </p>
 
+## Quick Setup & How We Used Flagsmith
+
+### 1. Setup Steps (Reproduce Locally in 1 Command)
+Prerequisites: **Node.js 20.19+/22+**, **Docker + Docker Compose v2** (`8000`, `8001`, `4041`, `5173` free), and **Flagsmith CLI v2** + `bash`/`jq` for CLI lifecycle verification (see [Prerequisites](#prerequisites)).
+
+```bash
+git clone https://github.com/toufiqfarhan0/flagsmith-hack.git
+cd flagsmith-hack
+npm install
+npm run demo     # Boots self-hosted Flagsmith 2.295.2 + Postgres (:8000/:8001), bootstraps warehouse & seeded flags, starts Gatekeeper API (:4041) & React UI (:5173)
+```
+
+> **No Docker?** Run `npm test && npm run smoke:consumer && npm run sync-docs` (`13/13` offline tests + `14`-tool MCP tarball check) or browse the hosted static replay at **[toufiqfarhan0.github.io/flagsmith-hack](https://toufiqfarhan0.github.io/flagsmith-hack/)**.
+
+### 2. How We Used Flagsmith
+**Flagsmith (`v2.295.2`) sits at the center of every layer in FlagShip:**
+- **Self-Hosted Core & Postgres Warehouse ([`infra/docker-compose.yml`](infra/docker-compose.yml)):** Runs pinned `flagsmith/flagsmith:2.295.2` + Task Processor + `postgres:15.5-alpine` (`EXPERIMENTATION_ENABLED=true`, `USE_POSTGRES_FOR_ANALYTICS=true`).
+- **Keyed Multivariate Flags & SDK Telemetry (`@flagship/inspector`, `apps/web`):** `@flagsmith/flagsmith` (`12.6.0`) and `@flagsmith/nodejs` evaluate `checkout_estimator_flow` (`static_tiers` vs keyed `interactive_estimator`) and `checkout_guardrail_probe`, emit `$flag_exposure`, `checkout_completed`, and `checkout_error` via `eventsApiUrl: "http://localhost:8000/api/"`, and call `flushEvents()`.
+- **Bayesian Engine + Guardrail Override (`@flagship/exp-client`):** Consumes Flagsmith's Bayesian inference (`chance_to_win`, `ci_low`, `ci_high`) and adds sample floors, SRM checks, and a two-proportion z-test fallback (`z >= 1.96`) when `control < 5` errors sets upstream `inference` to `null`.
+- **14-Tool Approval-Gated MCP & Track 04 CLI Skill (`@flagship/mcp`, `flagsmith-experiment-shipper`):** Extends Flagsmith's `v2.295.2` MCP spec with human-gated `start`/`pause`/`complete`/`rollout`/`refresh` tools (`HTTP 403 APPROVAL_REQUIRED` without Gate #1/`#2`), enforces `complete` `"control"` vs the `flag disable` trap during active splits, and compresses CLI v2 `--json --jq` output via `exp_compact.sh` (**`1,658 -> 421`** `o200k_base` tokens, **`74.6%`** savings).
+
+---
+
 Demo Video: [youtu.be/sTQ1p61NqiQ](https://youtu.be/sTQ1p61NqiQ) · Static replay: [toufiqfarhan0.github.io/flagsmith-hack](https://toufiqfarhan0.github.io/flagsmith-hack/) · Overview: `/` · Workbench: `/workbench` · Results: `/experiment` · Autopilot: `/autopilot` · Verified: `/verified` · Docs: `/docs`. Clone this repo and follow [For judges](#for-judges) or [Quick start](#quick-start) to start all Docker containers and local servers end to end.
 
 - **What it is:** A human-gated Flagsmith experimentation control plane, 14-tool MCP server (`@flagship/mcp`), React DevTools inspector (`@flagship/inspector`), and Track 04 CLI workflow built on self-hosted Flagsmith (`2.295.2`).
