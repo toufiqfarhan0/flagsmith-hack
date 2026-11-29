@@ -213,7 +213,7 @@ npm run test:e2e -- --no-write && npm run skill:verify`}</pre>
                   <tr>
                     <td>FlagShip Web UI</td>
                     <td>http://localhost:5173</td>
-                    <td>Proxies /api/control/* -&gt; :4041</td>
+                    <td>Landing (/), Workbench (/workbench), Docs (/docs)</td>
                   </tr>
                   <tr>
                     <td>Control Plane</td>

@@ -198,7 +198,7 @@ export const WelcomeView: React.FC<WelcomeViewProps> = ({ onNavigate }) => {
               anticipate
               className="btn btn-primary"
               style={{ padding: '11px 22px', fontSize: '13.5px' }}
-              onClick={() => onNavigate('workbench', '/')}
+              onClick={() => onNavigate('workbench', '/workbench')}
             >
               <span>Open Workbench</span>
             </TactileButton>
@@ -553,12 +553,12 @@ export const WelcomeView: React.FC<WelcomeViewProps> = ({ onNavigate }) => {
 
         <div className="grid-2">
           <a
-            href={IS_STATIC_REPLAY ? '#/' : '/'}
+            href={IS_STATIC_REPLAY ? '#/workbench' : '/workbench'}
             className="route-card"
             onClick={(e) => {
               if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
               e.preventDefault();
-              onNavigate('workbench', '/');
+              onNavigate('workbench', '/workbench');
             }}
           >
             <div>
@@ -727,7 +727,7 @@ export const WelcomeView: React.FC<WelcomeViewProps> = ({ onNavigate }) => {
           }}
         >
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px' }}>
-            <a href={IS_STATIC_REPLAY ? '#/' : '/'} style={{ textDecoration: 'none' }} onClick={(e) => { e.preventDefault(); onNavigate('workbench', '/'); }}>
+            <a href={IS_STATIC_REPLAY ? '#/workbench' : '/workbench'} style={{ textDecoration: 'none' }} onClick={(e) => { e.preventDefault(); onNavigate('workbench', '/workbench'); }}>
               01 Checkout Workbench
             </a>
             <span>/</span>

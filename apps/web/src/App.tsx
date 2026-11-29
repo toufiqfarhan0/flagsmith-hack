@@ -26,16 +26,18 @@ function stripBase(pathname: string): string {
 function tabFromLocation(): NavTab {
   const hash = window.location.hash.replace(/^#/, '');
   const candidate = hash.startsWith('/') ? hash : stripBase(window.location.pathname);
+  if (candidate.startsWith('/workbench')) return 'workbench';
   if (candidate.startsWith('/experiment')) return 'experiment';
   if (candidate.startsWith('/autopilot')) return 'autopilot';
   if (candidate.startsWith('/verified')) return 'verified';
   if (candidate.startsWith('/docs')) return 'docs';
   if (candidate.startsWith('/welcome')) return 'welcome';
-  return 'workbench';
+  return 'welcome';
 }
 
 const NAV_ITEMS: Array<{ id: NavTab; href: string; label: string; title: string }> = [
-  { id: 'workbench', href: '/', label: 'Checkout Workbench', title: 'Checkout Workbench — FlagShip' },
+  { id: 'welcome', href: '/', label: 'Overview', title: 'FlagShip — Flagsmith Experimentation OS' },
+  { id: 'workbench', href: '/workbench', label: 'Checkout Workbench', title: 'Checkout Workbench — FlagShip' },
   { id: 'experiment', href: '/experiment', label: 'Hypothesis & Results', title: 'Hypothesis & Results — FlagShip' },
   { id: 'autopilot', href: '/autopilot', label: 'Autopilot & Guardrails', title: 'Autopilot & Guardrails — FlagShip' },
   { id: 'verified', href: '/verified', label: 'Verified Proof', title: 'Verified Proof — FlagShip' },
@@ -150,9 +152,9 @@ export const App: React.FC = () => {
           <header>
             <div className="topbar-inner">
               <a
-                href={IS_STATIC_REPLAY ? '#/welcome' : '/welcome'}
+                href={IS_STATIC_REPLAY ? '#/' : '/'}
                 className="brand"
-                onClick={(e) => handleNavClick(e, 'welcome', '/welcome')}
+                onClick={(e) => handleNavClick(e, 'welcome', '/')}
               >
                 <span className="brand-title" translate="no">FlagShip</span>
                 <span className="brand-sub">Flagsmith Experimentation OS</span>
@@ -221,7 +223,7 @@ export const App: React.FC = () => {
                           type="button"
                           className="btn btn-secondary"
                           style={{ padding: '6px 8px', fontSize: '11px', background: '#181c1a', color: '#fbf9f3' }}
-                          onClick={() => navigate('welcome', '/welcome')}
+                          onClick={() => navigate('welcome', '/')}
                         >
                           Overview
                         </button>

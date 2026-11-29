@@ -30,7 +30,7 @@
 
 ## 0:55 – 1:25 | Live Experiment, Bayesian Proof & Cleanup *(pre-computed results)*
 **On-screen caption:** `TRACK 01 · Live SDK, Bayesian Results & Cleanup PR`  
-**URL / View:** `http://localhost:5173/`, `http://localhost:5173/verified`, `docs/e2e-runs/cleanup-pr.diff`  
+**URL / View:** `http://localhost:5173/workbench`, `http://localhost:5173/verified`, `docs/e2e-runs/cleanup-pr.diff`  
 **Data source (`docs/e2e-runs/latest-e2e.json`):** `experimentId`, `featureName`, `totalIdentitiesSimulated`, `warehouseEventsIngested`, `liftPct`, `winProbability`, `credibleInterval95`, `quarantinedIdentities`, `guardrailClean`, `completedRolloutDecision`, `experimentStats.{controlIdentities,controlConversions,treatmentIdentities,treatmentConversions}`
 
 > **Narration:**  
@@ -42,7 +42,7 @@
 
 ## 1:25 – 1:50 | Built on self-hosted Flagsmith: reusable packages
 **On-screen caption:** `TRACK 03 · Reusable Packages Built on Flagsmith 2.295.2`  
-**URL / View:** `packages/flagship-mcp/README.md`, `packages/flagsmith-exp-client`, `http://localhost:5173/` (`<FlagShipInspector />`), `infra/docker-compose.yml`  
+**URL / View:** `packages/flagship-mcp/README.md`, `packages/flagsmith-exp-client`, `http://localhost:5173/workbench` (`<FlagShipInspector />`), `infra/docker-compose.yml`  
 **Data source (`docs/e2e-runs/latest-e2e.json` & `infra/docker-compose.yml`):** `flagsmithVersion` (`2.295.2`), open-source packages (`@flagship/mcp`, `@flagship/exp-client`, `@flagship/inspector`)
 
 > **Narration:**  

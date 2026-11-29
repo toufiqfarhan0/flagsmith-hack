@@ -32,7 +32,7 @@ FlagShip instruments **DevFlow Cloud Compute** checkout (`apps/web`) with `@flag
 
 ## Simulated vs real cohort
 
-All statistical numbers (`+181.0%`, `99.83%` win probability, `326` warehouse events; Experiment `#3` `19.8% -> 29.4%` conversion rate and `7.4% -> 26.1%` error rate) come from deterministic simulated cohorts emitted by `scripts/simulate_traffic.mjs` via `@flagsmith/nodejs` against pinned Docker Flagsmith `2.295.2` containers. Real browser SDK events (`@flagsmith/flagsmith@12.6.0`) also fire from interactive clicks on `/` (`eventsApiUrl: "http://localhost:8000/api/"`), while benchmark reports use deterministic 240-identity cohorts for repeatability.
+All statistical numbers (`+181.0%`, `99.83%` win probability, `326` warehouse events; Experiment `#3` `19.8% -> 29.4%` conversion rate and `7.4% -> 26.1%` error rate) come from deterministic simulated cohorts emitted by `scripts/simulate_traffic.mjs` via `@flagsmith/nodejs` against pinned Docker Flagsmith `2.295.2` containers. Real browser SDK events (`@flagsmith/flagsmith@12.6.0`) also fire from interactive clicks on `/workbench` (`eventsApiUrl: "http://localhost:8000/api/"`), while benchmark reports use deterministic 240-identity cohorts for repeatability.
 
 ## Known limitations
 

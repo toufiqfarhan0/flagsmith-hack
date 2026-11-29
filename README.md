@@ -4,7 +4,7 @@ Feature flags ship code safely — until an AI agent pushes an unreviewed rollou
 
 That's why we built **FlagShip**: a human-gated control plane, 14-tool MCP server (`@flagship/mcp`), React DevTools inspector (`@flagship/inspector`), and token-lean Track 04 CLI workflow engineered natively on self-hosted Flagsmith (`2.295.2`).
 
-Static replay: [toufiqfarhan0.github.io/flagsmith-hack](https://toufiqfarhan0.github.io/flagsmith-hack/) · Overview: `/welcome` · Workbench: `/` · Results: `/experiment` · Autopilot: `/autopilot` · Verified: `/verified` · Docs: `/docs`. Clone this repo and follow [For judges](#for-judges) or [Quick start](#quick-start) to start all Docker containers and local servers end to end.
+Static replay: [toufiqfarhan0.github.io/flagsmith-hack](https://toufiqfarhan0.github.io/flagsmith-hack/) · Overview: `/` · Workbench: `/workbench` · Results: `/experiment` · Autopilot: `/autopilot` · Verified: `/verified` · Docs: `/docs`. Clone this repo and follow [For judges](#for-judges) or [Quick start](#quick-start) to start all Docker containers and local servers end to end.
 
 - **What it is:** A human-gated Flagsmith experimentation control plane, 14-tool MCP server (`@flagship/mcp`), React DevTools inspector (`@flagship/inspector`), and Track 04 CLI workflow built on self-hosted Flagsmith (`2.295.2`).
 - **Three differentiators:**
@@ -14,9 +14,9 @@ Static replay: [toufiqfarhan0.github.io/flagsmith-hack](https://toufiqfarhan0.gi
 - **Main track focus:** Leads with **Track 02 (AI Agents & Feature Flags)** (primary), **Track 04 (`SKILL.md` workflow & rollback safety)**, and **Track 03 (Reusable packages built on self-hosted Flagsmith)**, alongside **Track 01** live storefront UI.
 - **Reproducible setup:** [`infra/docker-compose.yml`](infra/docker-compose.yml) and `npm run demo` are included so judges can reproduce the Flagsmith `2.295.2` + Postgres stack locally (`:5173`, `:4041`, `:8000`).
 - **Live replay:** `https://toufiqfarhan0.github.io/flagsmith-hack/` (available after push and enabling Pages; static replay of recorded run via `npm run build:pages`, not live).
-- **Evidence & simulated-cohort disclosure:** [`docs/e2e-runs/latest-e2e.json`](docs/e2e-runs/latest-e2e.json) and [`docs/e2e-runs/skill-token-measure.json`](docs/e2e-runs/skill-token-measure.json) run against real Docker Flagsmith containers (`2.295.2`) fed by a **deterministic simulated cohort (injected effect size via `@flagsmith/nodejs`)** plus live `@flagsmith/flagsmith` browser SDK events on `/`.
+- **Evidence & simulated-cohort disclosure:** [`docs/e2e-runs/latest-e2e.json`](docs/e2e-runs/latest-e2e.json) and [`docs/e2e-runs/skill-token-measure.json`](docs/e2e-runs/skill-token-measure.json) run against real Docker Flagsmith containers (`2.295.2`) fed by a **deterministic simulated cohort (injected effect size via `@flagsmith/nodejs`)** plus live `@flagsmith/flagsmith` browser SDK events on `/workbench`.
 
-Overview: `http://localhost:5173/welcome` · Workbench: `http://localhost:5173` · Hypothesis & Results: `http://localhost:5173/experiment` · Autopilot: `http://localhost:5173/autopilot` · Verified Proof: `http://localhost:5173/verified` · Docs: `http://localhost:5173/docs` · Self-Hosted Flagsmith: `http://localhost:8000`
+Overview: `http://localhost:5173` · Workbench: `http://localhost:5173/workbench` · Hypothesis & Results: `http://localhost:5173/experiment` · Autopilot: `http://localhost:5173/autopilot` · Verified Proof: `http://localhost:5173/verified` · Docs: `http://localhost:5173/docs` · Self-Hosted Flagsmith: `http://localhost:8000`
 
 > **Verified Status:** Verified end-to-end (`10/10` E2E paths passed on `2026-11-28` from a wiped volume against pinned Flagsmith `2.295.2`; latest run `Experiment #2` `+181.0%` simulated lift / `99.83%` win prob; `Experiment #3` live `guardrail_tripped` rollback), passing **13/13 unit tests**, **19/19 `npm run skill:verify` CLI lifecycle steps**, **14-tool `@flagship/mcp` `npm run smoke:consumer` checks**, Control Plane planner `gemini-3-flash-preview via the Gemini API (live-tested)`, and the dated `2026-11-28` MCP run via **MCP agent: Antigravity, model gemini-4-hydrogen** (experiment `#5` removed when the volume was reset for the final clean run). The injected effect size on `#2` is deliberately large so a 240-identity cohort clears Flagsmith's sample floors (`50` identities / `5` conversions per arm); it demonstrates the pipeline, not a real-world lift. Separate context/payload metrics (never blended; `o200k_base` per-run CLI output excludes reasoning): in Antigravity `transcript.jsonl`, the `7` live `@flagship/mcp` turns logged **`26,477` uncached input / `10,268` output tokens** (`279,506–301,129` cached context; Antigravity UI shows rolling quota % only; see [`MCP_AGENT_RUN.md`](docs/MCP_AGENT_RUN.md)); `SKILL.md` load cost is **`29` lines / `3,209` chars (`809` `o200k_base` tokens)** with `references/provision.md` at **`3,007` chars (`758` `o200k_base` tokens, loaded on demand)**; separately, **`74.6%` fewer CLI output tokens (`o200k_base`, `1,658` -> `421`, 5 stages, measured with `3` metrics)** via [`skill-token-measure.json`](docs/e2e-runs/skill-token-measure.json) (second data point: **`77.5%`**, `2,037` -> `459` `o200k_base` tokens in commit `79a9c9f`).
 
@@ -169,7 +169,7 @@ In accordance with **Toggle Wars Rule 07**, AI coding assistance (**Antigravity*
 | **PostgreSQL 15.5** | Flagsmith backing store (`postgres:15.5-alpine`) + Flagsmith Database Experimentation warehouse (`flagsmith_database`) |
 | **Model Context Protocol SDK** | `@modelcontextprotocol/sdk` powering the 14-tool `@flagship/mcp` server over stdio |
 | **Express + TypeScript + Zod** | `@flagship/control-plane` API, approval ledger, Bayesian + guardrail evaluator (port **4041**) |
-| **Vite + React + Motion** | `@flagship/web` (`Newsreader`, `Geist`, `JetBrains Mono`) serving Checkout (`/`), Results (`/experiment`), Autopilot (`/autopilot`), Verified (`/verified`), and Overview (`/welcome`) on port **5173**, proxying `/api/control` -> `:4041` |
+| **Vite + React + Motion** | `@flagship/web` (`Newsreader`, `Geist`, `JetBrains Mono`) serving Overview (`/`), Checkout Workbench (`/workbench`), Results (`/experiment`), Autopilot (`/autopilot`), Verified (`/verified`), and Docs (`/docs`) on port **5173**, proxying `/api/control` -> `:4041` |
 | **Gemini / Anthropic / OpenAI** | Hypothesis planner: tested live with Gemini (`gemini-3-flash-preview` in E2E); Claude/OpenAI adapters present in [`planner.ts`](apps/control-plane/src/planner.ts#L113-L157) (not live-tested); `deterministic-ast` offline fallback |
 
 ## Prerequisites
@@ -198,11 +198,12 @@ npm run demo
 
 Once running:
 
-- System Overview & Operational Doctrine: `http://localhost:5173/welcome`
-- Checkout Workbench (Live Browser SDK): `http://localhost:5173`
+- System Overview & Landing Page: `http://localhost:5173/` (alias `/welcome`)
+- Checkout Workbench (Live Browser SDK): `http://localhost:5173/workbench`
 - Hypothesis & Results (Bayesian Proof): `http://localhost:5173/experiment`
 - HITL Autopilot & Guardrails (Track 02): `http://localhost:5173/autopilot`
 - Judge Scorecard & E2E Evidence (Verified): `http://localhost:5173/verified`
+- Documentation & API Guide: `http://localhost:5173/docs`
 - Control Plane Health API: `http://localhost:4041/health`
 - Self-Hosted Flagsmith Dashboard & API: `http://localhost:8000`
 
@@ -375,7 +376,7 @@ flowchart LR
 
 ### What the operator does
 
-1. **Checkout Workbench (`/` — [`CheckoutLab.tsx`](apps/web/src/components/CheckoutLab.tsx)):** Renders **DevFlow Cloud Compute** checkout (`static_tiers` control vs `interactive_estimator`), fires `$flag_exposure` via `getExperimentFlag('checkout_estimator_flow')`, logs `checkout_completed` / `checkout_error`, and mounts `<FlagShipInspector />`.
+1. **Checkout Workbench (`/workbench` — [`CheckoutLab.tsx`](apps/web/src/components/CheckoutLab.tsx)):** Renders **DevFlow Cloud Compute** checkout (`static_tiers` control vs `interactive_estimator`), fires `$flag_exposure` via `getExperimentFlag('checkout_estimator_flow')`, logs `checkout_completed` / `checkout_error`, and mounts `<FlagShipInspector />`.
 2. **Autopilot and Guardrails (`/autopilot` — [`AutopilotUI.tsx`](apps/web/src/components/AutopilotUI.tsx)):** Proposes experiments (displaying `planner: gemini` / `deterministic-ast` / `mcp-agent` badge next to plan output), lets operators run **Test HITL Block (403)**, Human Approve/Reject, inspect 95% credible intervals, trigger deterministic simulations, and sign off rollouts or control rollbacks.
 3. **Verified Proof (`/verified` — [`VerifiedView.tsx`](apps/web/src/components/VerifiedView.tsx)):** Displays live warehouse/Control Plane health plus the committed E2E artifact.
 
@@ -502,15 +503,16 @@ Managed atomically on disk by [`ProposalStore`](packages/flagship-mcp/src/approv
 
 ## Workbench and Autopilot UI
 
-Implemented in [`apps/web`](apps/web) and proxied in [`apps/web/vite.config.ts`](apps/web/vite.config.ts) with an editorial borderless tonal system (`#fbf9f3` warm canvas, `#000000` dark telemetry surfaces, `#c7f337` lime accent) across a unified 4-tab header, clickable `FlagShip — Flagsmith Experimentation OS` brand link to `/welcome`, and `32×32` dark Operator Session popover:
+Implemented in [`apps/web`](apps/web) and proxied in [`apps/web/vite.config.ts`](apps/web/vite.config.ts) with an editorial borderless tonal system (`#fbf9f3` warm canvas, `#000000` dark telemetry surfaces, `#c7f337` lime accent) across a unified header, clickable `FlagShip — Flagsmith Experimentation OS` brand link to `/`, and `32×32` dark Operator Session popover:
 
 | Surface / Route | Component | Responsibility |
 | :--- | :--- | :--- |
-| `/` | [`CheckoutLab.tsx`](apps/web/src/components/CheckoutLab.tsx) | Live **DevFlow Cloud Compute** checkout (`static_tiers` vs `interactive_estimator` individual estimators + control fallback strip), validation error triggers, and full-width docked `<FlagShipInspector />` |
+| `/` (alias `/welcome`) | [`WelcomeView.tsx`](apps/web/src/components/WelcomeView.tsx) | Default landing overview showcase with live-synced Bayesian lift card, recorded SDK tap, 4-step HITL gateway map, 2×2 Precision Instrument Route cards, and `OPERATIONAL DOCTRINE` footer |
+| `/workbench` | [`CheckoutLab.tsx`](apps/web/src/components/CheckoutLab.tsx) | Live **DevFlow Cloud Compute** checkout (`static_tiers` vs `interactive_estimator` individual estimators + control fallback strip), validation error triggers, and full-width docked `<FlagShipInspector />` |
 | `/experiment` | [`ExperimentExplainer.tsx`](apps/web/src/components/ExperimentExplainer.tsx) | Plain-English Track 01 summary (Hypothesis, Setup, Result, CI whisker plot, Decision rule, Guardrail proof — labeled simulated cohort) |
 | `/autopilot` | [`AutopilotUI.tsx`](apps/web/src/components/AutopilotUI.tsx) | Hypothesis planning (`planner: gemini` / `deterministic-ast`), HITL queue (`Test HITL Block (403)`, Approve/Reject, dark `PATCH PREVIEW` diffs, primary rollback + GitOps cleanup panel), experiment selector, 95% CI table, simulation controls, audit log |
 | `/verified` | [`VerifiedView.tsx`](apps/web/src/components/VerifiedView.tsx) | Judge scorecard displaying Control Plane + Postgres health, live-synced multi-track rubric proof, `Continuous Telemetry Verification Wave`, and copy/downloadable [`e2e-summary.json`](apps/web/public/e2e-summary.json) |
-| `/welcome` | [`WelcomeView.tsx`](apps/web/src/components/WelcomeView.tsx) | System Overview showcase with live-synced Bayesian lift card, recorded SDK tap, 4-step HITL gateway map, 2×2 Precision Instrument Route cards, and `OPERATIONAL DOCTRINE` footer |
+| `/docs` | [`DocsView.tsx`](apps/web/src/components/DocsView.tsx) | Architecture quickstart, Org `1` & Management API guide, Track 03 packages & 14-tool MCP spec, Track 04 Skill telemetry, and official resources |
 | `/api/control/*` Proxy | [`vite.config.ts`](apps/web/vite.config.ts#L9-L15) | Forwards frontend API calls from `:5173/api/control` to `:4041` |
 
 ## HTTP API
@@ -619,7 +621,7 @@ Full word-for-word 2:30 script (`<= 75` spoken words/segment, rate-reconciled, w
 1. **0:00 – 0:25 (Guardrail Moment):** Show Experiment `#3` (`19.8% -> 29.4%` conversion rate, `+48.3%`; `7.4% -> 26.1%` error rate, `+250.2%` spike) tripping `guardrail_tripped` -> `control`.
 2. **0:25 – 0:55 (Live `@flagship/mcp` Run — PRE-RECORD):** Recorded on `2026-11-28` (removed when volume reset for the final clean run): drive `@flagship/mcp` from `MCP agent: Antigravity, model gemini-4-hydrogen` on `claude_mcp_checkout_cta`: `propose` -> `APPROVAL_REQUIRED` -> Human Approve -> start experiment.
 3. **0:55 – 1:25 (Bayesian Proof & Cleanup — pre-computed results):** Show Experiment `#2` (`17.5% -> 49.2%`, `+181.0%`, `99.83%` win prob, `guardrailClean=true`) and [`cleanup-pr.diff`](docs/e2e-runs/cleanup-pr.diff).
-4. **1:25 – 1:50 (Built on self-hosted Flagsmith: reusable packages):** Show `@flagship/mcp`, `@flagship/exp-client` + sparse-baseline guardrail evaluator, and `<FlagShipInspector />` on `/`; note `infra/docker-compose.yml` is included to reproduce the demo.
+4. **1:25 – 1:50 (Built on self-hosted Flagsmith: reusable packages):** Show `@flagship/mcp`, `@flagship/exp-client` + sparse-baseline guardrail evaluator, and `<FlagShipInspector />` on `/workbench`; note `infra/docker-compose.yml` is included to reproduce the demo.
 5. **1:50 – 2:30 (Track 04 Skill + Close):** Show `SKILL.md` (`29` lines, `3,209` chars / `809` `o200k_base`; `provision.md` `3,007` chars / `758` `o200k_base` on demand), `npm run skill:verify` (`19/19`), running-experiment rollback finding, Antigravity `transcript.jsonl` (`26,477` input / `10,268` output across `7` MCP turns), and **`74.6%` fewer CLI output tokens (`o200k_base`, `1,658 -> 421`, 5 stages, measured with `3` metrics; earlier `77.5%` in commit `79a9c9f`)** (`github.com/toufiqfarhan0/flagsmith-hack`).
 
 ## Repository layout
@@ -627,7 +629,7 @@ Full word-for-word 2:30 script (`<= 75` spoken words/segment, rate-reconciled, w
 ```text
 .mcp.json                      Root zero-secret Claude Code / Cursor MCP config for @flagship/mcp
 apps/control-plane             Express HITL Autopilot, approval ledger, Bayesian & guardrail evaluator (:4041)
-apps/web                       Vite + React Overview (/welcome), Checkout Workbench (/), Results (/experiment), Autopilot (/autopilot), Verified (/verified), Docs (/docs) (:5173)
+apps/web                       Vite + React Landing Overview (/), Checkout Workbench (/workbench), Results (/experiment), Autopilot (/autopilot), Verified (/verified), Docs (/docs) (:5173)
 packages/flagsmith-exp-client  Shared typed Flagsmith Experimentation & Management API client
 packages/flagship-mcp          Standalone 14-tool open-source MCP server bridging Flagsmith lifecycle endpoints
 packages/flagship-inspector    Standalone drop-in <FlagShipInspector /> React DevTools overlay

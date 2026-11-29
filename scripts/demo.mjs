@@ -218,7 +218,8 @@ console.log('[demo] 3/3 Checking seeded experiments & HITL approval queue...');
 await seedIfNeeded();
 
 console.log('\n=== FLAGSHIP DEMO READY ===');
-console.log('  Checkout Workbench (Live SDK): http://localhost:5173');
+console.log('  Landing Overview:              http://localhost:5173');
+console.log('  Checkout Workbench (Live SDK): http://localhost:5173/workbench');
 console.log('  HITL Autopilot & Guardrails:   http://localhost:5173/autopilot');
 console.log('  Verified Judge Scorecard:      http://localhost:5173/verified');
 console.log('  Control Plane Health API:      http://localhost:4041/health');

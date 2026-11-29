@@ -487,20 +487,24 @@ async function main() {
     log('10/10', 'Checking live Control Plane (:4041) & Vite Frontend Proxy (:5173) if active...');
     let liveUiVerified = false;
     try {
-      const [webRoot, webExperiment, webAutopilot, webVerified, webWelcome, proxyHealth, proxyState, proxyEval] = await Promise.all([
+      const [webRoot, webWorkbench, webExperiment, webAutopilot, webVerified, webDocs, webWelcome, proxyHealth, proxyState, proxyEval] = await Promise.all([
         fetch('http://localhost:5173/'),
+        fetch('http://localhost:5173/workbench'),
         fetch('http://localhost:5173/experiment'),
         fetch('http://localhost:5173/autopilot'),
         fetch('http://localhost:5173/verified'),
+        fetch('http://localhost:5173/docs'),
         fetch('http://localhost:5173/welcome'),
         fetch('http://localhost:5173/api/control/health'),
         fetch('http://localhost:5173/api/control/v1/state'),
         fetch(`http://localhost:5173/api/control/v1/experiments/${expId}/evaluate`),
       ]);
       assert.equal(webRoot.status, 200);
+      assert.equal(webWorkbench.status, 200);
       assert.equal(webExperiment.status, 200);
       assert.equal(webAutopilot.status, 200);
       assert.equal(webVerified.status, 200);
+      assert.equal(webDocs.status, 200);
       assert.equal(webWelcome.status, 200);
       const html = await webRoot.text();
       assert.ok(html.includes('FlagShip'));
