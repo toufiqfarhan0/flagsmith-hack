@@ -1,10 +1,25 @@
 # FlagShip
 
+**Human-Gated Flagsmith Experimentation Control Plane, 14-Tool MCP Server, Drop-In Inspector & Track 04 CLI Skill**
+
+[![Watch Demo on YouTube](https://img.shields.io/badge/YouTube-Watch_Full_Demo_(2%3A43)-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/sTQ1p61NqiQ)
+[![Static Replay](https://img.shields.io/badge/Live_Static_Replay-GitHub_Pages-111310?style=for-the-badge&logo=github&logoColor=white)](https://toufiqfarhan0.github.io/flagsmith-hack/)
+[![Flagsmith Self-Hosted](https://img.shields.io/badge/Flagsmith-v2.295.2_Self--Hosted-6B5BD6?style=for-the-badge)](infra/docker-compose.yml)
+[![MIT License](https://img.shields.io/badge/License-MIT-A3FF47?style=for-the-badge)](LICENSE)
+
 Feature flags ship code safely — until an AI agent pushes an unreviewed rollout, misses a sparse error spike, or runs `flag disable` on an active experiment while the segment override keeps serving treatment. Teams get stuck juggling 16 manual Flagsmith steps or risking production incidents.
 
 That's why we built **FlagShip**: a human-gated control plane, 14-tool MCP server (`@flagship/mcp`), React DevTools inspector (`@flagship/inspector`), and token-lean Track 04 CLI workflow engineered natively on self-hosted Flagsmith (`2.295.2`).
 
-Static replay: [toufiqfarhan0.github.io/flagsmith-hack](https://toufiqfarhan0.github.io/flagsmith-hack/) · Overview: `/` · Workbench: `/workbench` · Results: `/experiment` · Autopilot: `/autopilot` · Verified: `/verified` · Docs: `/docs`. Clone this repo and follow [For judges](#for-judges) or [Quick start](#quick-start) to start all Docker containers and local servers end to end.
+<p align="center">
+  <a href="https://youtu.be/sTQ1p61NqiQ">
+    <img src="docs/media/flagship-demo-preview.gif" alt="FlagShip End-to-End 2:43 Demo Video Preview — Click to Watch on YouTube" width="900" />
+  </a>
+  <br/>
+  <strong>Watch the full 2:43 end-to-end walkthrough on YouTube: <a href="https://youtu.be/sTQ1p61NqiQ">https://youtu.be/sTQ1p61NqiQ</a></strong>
+</p>
+
+Demo Video: [youtu.be/sTQ1p61NqiQ](https://youtu.be/sTQ1p61NqiQ) · Static replay: [toufiqfarhan0.github.io/flagsmith-hack](https://toufiqfarhan0.github.io/flagsmith-hack/) · Overview: `/` · Workbench: `/workbench` · Results: `/experiment` · Autopilot: `/autopilot` · Verified: `/verified` · Docs: `/docs`. Clone this repo and follow [For judges](#for-judges) or [Quick start](#quick-start) to start all Docker containers and local servers end to end.
 
 - **What it is:** A human-gated Flagsmith experimentation control plane, 14-tool MCP server (`@flagship/mcp`), React DevTools inspector (`@flagship/inspector`), and Track 04 CLI workflow built on self-hosted Flagsmith (`2.295.2`).
 - **Three differentiators:**
@@ -22,14 +37,17 @@ Overview: `http://localhost:5173` · Workbench: `http://localhost:5173/workbench
 
 ## Table of contents
 
+- [Live Demo Video & Visual Walkthrough](#live-demo-video--visual-walkthrough)
 - [What it is](#what-it-is)
 - [Real-world problem and how FlagShip solves it](#real-world-problem-and-how-flagship-solves-it)
 - [Who it is for](#who-it-is-for)
 - [Real-world use cases](#real-world-use-cases)
 - [For judges](#for-judges)
 - [Track alignment](#track-alignment)
+- [End-to-End Track-by-Track Proof Matrix](#end-to-end-track-by-track-proof-matrix)
 - [Architecture choices and Flagsmith internals](#architecture-choices-and-flagsmith-internals)
 - [Important links and artifacts](#important-links-and-artifacts)
+- [All Live Terminal & CLI Verification Proofs](#all-live-terminal--cli-verification-proofs)
 - [Built with and AI disclosure](#built-with-and-ai-disclosure)
 - [Prerequisites](#prerequisites)
 - [Quick start](#quick-start)
@@ -59,8 +77,40 @@ Overview: `http://localhost:5173` · Workbench: `http://localhost:5173/workbench
 - [Example run](#example-run)
 - [Testing and live E2E verification](#testing-and-live-e2e-verification)
 - [Self-hosted Docker setup](#self-hosted-docker-setup)
+- [Flagsmith Feedback & Upstream Lessons Learned](#flagsmith-feedback--upstream-lessons-learned)
 - [Demo video storyboard](#demo-video-storyboard)
 - [Repository layout](#repository-layout)
+
+## Live Demo Video & Visual Walkthrough
+
+- **Full Walkthrough Video (`2:43`):** [`https://youtu.be/sTQ1p61NqiQ`](https://youtu.be/sTQ1p61NqiQ) — walks live through self-hosted Docker Compose (`:8000` / `:8001` / Postgres), Control Plane (`:4041`), React UI (`:5173`), Experiment `#2` (`+181.0%` lift, `99.83%` win prob), Experiment `#3` (`guardrail_tripped` rollback), `HTTP 403` approval gates, all CLI verification commands, Track 04 `exp_compact.sh` (`1,658 -> 421` tokens), and all 4 Toggle Wars tracks.
+- **Static Replay Site:** [`https://toufiqfarhan0.github.io/flagsmith-hack/`](https://toufiqfarhan0.github.io/flagsmith-hack/)
+
+### Animated Flows (Real Localhost Recordings)
+
+| Live UI & CLI Flow | Interactive Animation (GIF) | What You Are Seeing |
+| :--- | :---: | :--- |
+| **Checkout Workbench & `<FlagShipInspector />`** | ![Checkout Workbench & FlagShipInspector GIF](docs/media/workbench-sdk-flow.gif) | `@flagsmith/flagsmith@12.6.0` evaluating `checkout_estimator_flow`, logging `$flag_exposure` + `checkout_completed`, and streaming events via `flushEvents()` to Flagsmith Postgres `:8000/api/`. |
+| **Bayesian Results & Guardrail Trip (`#2` & `#3`)** | ![Experiment Bayesian & Guardrail GIF](docs/media/experiment-guardrail-flow.gif) | Experiment `#2` (`+181.0%`, `99.83%` win prob, `95% CI [+59.9%, +302.0%]`) vs Experiment `#3` (`+250.2%` error spike tripping `guardrail_tripped` -> `control`). |
+| **HITL `HTTP 403` Gate & Cleanup PR Diff** | ![Autopilot Human Approval Gate GIF](docs/media/autopilot-hitl-flow.gif) | Unapproved execution fails closed (`HTTP 403 APPROVAL_REQUIRED`); Gate #1/`#2` human sign-off unlocks execution and emits `docs/e2e-runs/cleanup-pr.diff`. |
+| **Track 04 CLI Compaction & `skill:verify`** | ![Track 04 CLI Verification GIF](docs/media/cli-verification-flow.gif) | `exp_compact.sh` cutting raw Flagsmith CLI JSON from `1,658` -> `421` `o200k_base` tokens (`-74.6%`) alongside all `19/19` `npm run skill:verify` assertions passing. |
+
+### Full UI & Scorecard Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><strong>Overview (<code>/</code>)</strong><br/><img src="docs/media/overview-dashboard.png" alt="FlagShip Landing Overview" /></td>
+    <td width="50%"><strong>Workbench + <code>&lt;FlagShipInspector /&gt;</code> (<code>/workbench</code>)</strong><br/><img src="docs/media/workbench-inspector.png" alt="FlagShip Workbench & Inspector" /></td>
+  </tr>
+  <tr>
+    <td width="50%"><strong>Bayesian Results & Guardrail Proof (<code>/experiment</code>)</strong><br/><img src="docs/media/experiment-results.png" alt="FlagShip Experiment #2 Results" /></td>
+    <td width="50%"><strong>Autopilot Gate & Diff (<code>/autopilot</code>)</strong><br/><img src="docs/media/autopilot-hitl-gate.png" alt="FlagShip Autopilot HITL Queue" /></td>
+  </tr>
+  <tr>
+    <td width="50%"><strong>Guardrail Rollback State (<code>/autopilot</code> #3)</strong><br/><img src="docs/media/autopilot-guardrail-rollback.png" alt="FlagShip Experiment #3 Guardrail Tripped" /></td>
+    <td width="50%"><strong>Judge Scorecard (<code>/verified</code>) & Docs (<code>/docs</code>)</strong><br/><img src="docs/media/verified-scorecard.png" alt="FlagShip Verified Scorecard" /></td>
+  </tr>
+</table>
 
 ## What it is
 
@@ -133,6 +183,40 @@ Counting method: one manual step per distinct Flagsmith UI screen/REST mutation 
 | **Complete & Cleanup** | 1 completion (`POST .../complete/`) + 1 CLI verify (`flagsmith evaluate`) + 1 stale-flag removal edit + 1 CLI archive (`flagsmith feature update ... --archive`) = **4 manual actions** | **1 human sign-off (Gate #2)** -> `flagsmith_complete_experiment` + generated `cleanup-pr.diff` |
 | **Total Counted** | **16 discrete manual actions** (8 setup + 1 SDK edit + 3 triage + 4 complete/cleanup) | **2 explicit human approval gates** (zero unapproved writes possible) |
 
+## End-to-End Track-by-Track Proof Matrix
+
+Every question required by the Toggle Wars submission rubric is mapped below directly to live artifacts in this repository:
+
+### Track 1 — Test Something Real (`Experiment #2` Winner & `Experiment #3` Guardrail)
+- **Hypothesis:** Replacing static pricing tier cards (`static_tiers`) with an interactive workload-to-cost estimator (`interactive_estimator`) increases `checkout_completed` by at least 20% without increasing `checkout_error`.
+- **Flag, Variants & Split:** Multivariate feature `checkout_estimator_flow` (`control`: `static_tiers` · treatment: keyed `interactive_estimator`), 50 / 50 deterministic identity bucketing across `240` simulated identities (`326` events ingested into Flagsmith Postgres `flagsmith_database`).
+- **Metrics Tracked:** Goal `Checkout Completed` (`checkout_completed`, `occurrence`, `increase`), Secondary Revenue (`checkout_completed`, `mean`, `increase`), Guardrail `Checkout Validation Error` (`checkout_error`, `occurrence`, `not_increase`).
+- **Observed Results:**
+  - **Experiment `#2`:** `17.5%` (`21/120`, `5` errors, `$2,079`) -> `49.2%` (`59/120`, `1` error, `$8,791`), **`+181.0%` lift**, **`99.83%` win probability**, **`95% CI [+59.9%, +302.0%]`**, `guardrailClean: true`, rolled out to `interactive_estimator` after Gate #2 approval.
+  - **Experiment `#3` (`checkout_guardrail_probe`):** `19.8%` (`24/121`) -> `29.4%` (`35/119`, `+48.3%` lift), while `checkout_error` spiked from `7.4%` (`9/121`) to `26.1%` (`31/119`, `+250.2%`) -> tripped `guardrail_tripped` -> forced `rollout_decision: "control"` and verified `safe_baseline`.
+- **Visual & CLI Proof:** [`docs/media/experiment-results.png`](docs/media/experiment-results.png) · [`docs/media/autopilot-guardrail-rollback.png`](docs/media/autopilot-guardrail-rollback.png) · [`docs/media/full-terminal-proof.png`](docs/media/full-terminal-proof.png)
+
+### Track 2 — AI Agents and Feature Flags (`@flagship/mcp` + Control Plane)
+- **How the Agent Integrates:** Combines **14-tool stdio MCP server** (`@flagship/mcp`), Flagsmith Management REST API, and Flagsmith CLI v2.
+- **Human-in-the-Loop Gate:** Any mutating tool call (`flagsmith_execute_approved_plan`, `flagsmith_complete_experiment`, `flagsmith_pause_experiment`, `flagsmith_update_experiment_rollout`) fails closed with `HTTP 403 APPROVAL_REQUIRED` unless a human signs off in `/autopilot` or `npm run approve -- --id <proposalId>` (Gate #1 before provisioning, Gate #2 before completion/rollout).
+- **Time Saved & Tested Agents:** Compresses `16` manual UI/REST/editor actions down to **`2` human approval sign-offs**; live-tested with Control Plane planner **`gemini-3-flash-preview`** and **`MCP agent: Antigravity, model gemini-4-hydrogen`** (`docs/MCP_AGENT_RUN.md`).
+- **Visual Proof:** [`docs/media/autopilot-hitl-flow.gif`](docs/media/autopilot-hitl-flow.gif) · [`docs/media/autopilot-hitl-gate.png`](docs/media/autopilot-hitl-gate.png)
+
+### Track 3 — Build on Open Source Flagsmith (`2.295.2` Docker + 3 MIT Packages)
+- **Self-Hosted Infrastructure:** Runs pinned `docker.flagsmith.com/flagsmith/flagsmith:2.295.2` (API + Task Processor) backed by `postgres:15.5-alpine` (`EXPERIMENTATION_ENABLED=true`, `USE_POSTGRES_FOR_ANALYTICS=true`) via [`infra/docker-compose.yml`](infra/docker-compose.yml).
+- **Three Reusable MIT Packages:**
+  1. **`@flagship/mcp`** ([`packages/flagship-mcp`](packages/flagship-mcp)) — 14 approval-gated experiment lifecycle MCP tools (`.mcp.json`), Postgres `:8000/api/` & ClickHouse `:8080/` compatible.
+  2. **`@flagship/exp-client`** ([`packages/flagsmith-exp-client`](packages/flagsmith-exp-client)) — Zod-validated Flagsmith API wrapper + Bayesian/SRM/sparse-baseline (`z >= 1.96`) guardrail evaluator.
+  3. **`@flagship/inspector`** ([`packages/flagship-inspector`](packages/flagship-inspector)) — Drop-in `<FlagShipInspector />` React DevTools drawer showing bucketing, `$flag_exposure`, conversion/error events, and `flushEvents()`.
+- **Developer Reuse:** `npm install && npm run demo` reproduces the full stack locally; `npm run smoke:consumer` packs all 3 `.tgz` tarballs and verifies clean external installation (`14` MCP tools).
+- **Visual Proof:** [`docs/media/cli-docker-health.png`](docs/media/cli-docker-health.png) · [`docs/media/workbench-inspector.png`](docs/media/workbench-inspector.png)
+
+### Track 4 — Flagsmith Agent Skills (`flagsmith-experiment-shipper`)
+- **End-to-End CLI Workflow (`SKILL.md` `29` lines / `809` `o200k_base` tokens):** Automates `exp_compact.sh warehouse` -> `features` -> `metrics` -> `flagsmith feature create` / `variant add` -> `experiment-metrics/` -> `/experiments/` -> `start/` -> `exp_compact.sh eval` -> human dry-run gate -> `complete` -> `exp_compact.sh verify` -> `flagsmith feature update --archive`.
+- **Production Safety:** Pre-populates rollback commands before starting, requires explicit human confirmation, and enforces `complete` with `{"rollout_decision":"control"}` instead of `flag disable` during active splits (preserving safe emergency revert).
+- **Token Count for Demo Run (`o200k_base`):** **`421` compact tokens** across the 5-stage CLI workflow (down from `1,658` raw tokens = **`74.6%` reduction**, [`docs/e2e-runs/skill-token-measure.json`](docs/e2e-runs/skill-token-measure.json)), passing all **`19/19`** assertions in `npm run skill:verify`.
+- **Visual Proof:** [`docs/media/cli-compact-verify.png`](docs/media/cli-compact-verify.png) · [`docs/media/cli-rollback-proof.png`](docs/media/cli-rollback-proof.png) · [`docs/media/cli-verification-flow.gif`](docs/media/cli-verification-flow.gif)
+
 ## Architecture choices and Flagsmith internals
 
 Building directly against `Flagsmith/flagsmith` (`api/experimentation/`, tag `v2.295.2`) and `Flagsmith/flagsmith-cli` (`v2.0.0`) shaped five concrete engineering choices in FlagShip:
@@ -156,6 +240,34 @@ Building directly against `Flagsmith/flagsmith` (`api/experimentation/`, tag `v2
 | **React Inspector Plugin** | Standalone `<FlagShipInspector />` DevTools package + install docs | [`packages/flagship-inspector/README.md`](packages/flagship-inspector/README.md) |
 | **Track 04 Agent Skill** | Spec-compliant `SKILL.md` (`29` lines, `3,209` chars) + `provision.md` (`3,007` chars) + `exp_compact.sh` | [`.agents/skills/flagsmith-experiment-shipper/SKILL.md`](.agents/skills/flagsmith-experiment-shipper/SKILL.md) |
 | **Live E2E & Token Proof** | 10-path live E2E JSON, 5-stage CLI proxy & `o200k_base` JSONs & cleanup diff | [`docs/e2e-runs/latest-e2e.json`](docs/e2e-runs/latest-e2e.json) · [`skill-token-measure.json`](docs/e2e-runs/skill-token-measure.json) · [`skill-token-benchmark.json`](docs/e2e-runs/skill-token-benchmark.json) · [`cleanup-pr.diff`](docs/e2e-runs/cleanup-pr.diff) |
+
+## All Live Terminal & CLI Verification Proofs
+
+Every command shown in the demo video and submission scorecard was executed directly against our running local Docker Flagsmith `2.295.2` + Control Plane (`:4041`) + Web (`:5173`) stack:
+
+<p align="center">
+  <img src="docs/media/full-terminal-proof.png" alt="FlagShip Complete Live Terminal Verification Output (Docker, Flagsmith CLI v2 Eval #2 & #3, Token Measure 421, 19/19 Skill Verify, 13/13 Tests, 14 MCP Tools, 0 Sync Mismatches)" width="940" />
+</p>
+
+<table>
+  <tr>
+    <td width="33%"><strong>Docker & Endpoint Health</strong><br/><img src="docs/media/cli-docker-health.png" alt="Docker Compose PS and Curl Health" /></td>
+    <td width="33%"><strong>Track 04 <code>exp_compact.sh</code> & <code>19/19</code> Verify</strong><br/><img src="docs/media/cli-compact-verify.png" alt="CLI Token Reduction 1658 to 421 and 19/19 Verify" /></td>
+    <td width="33%"><strong><code>flag disable</code> vs <code>complete("control")</code> Proof</strong><br/><img src="docs/media/cli-rollback-proof.png" alt="Running Experiment Rollback Proof" /></td>
+  </tr>
+</table>
+
+| Command Executed | Verified Live Result | Purpose |
+| :--- | :--- | :--- |
+| `docker compose -f infra/docker-compose.yml ps` | 3/3 containers `Up (healthy)` (`flagsmith_flagsmith_postgres`, `infra-flagsmith-1`, `infra-flagsmith-task-processor-1`) | Pinned `2.295.2` + Postgres `15.5` self-hosted stack |
+| `curl -s :8000/health/liveness/ && :4041/health && :5173/` | `:8000` `{"status":"ok"}` · `:4041` `warehouseConnected:true` (`991` events) · `:5173` HTTP `200` | All services live and wired to `flagsmith_database` |
+| `sh .agents/skills/flagsmith-experiment-shipper/scripts/exp_compact.sh eval <ENV_KEY> 2` | `verdict=ready_to_ship` · `240` identities (`120`/`120`) · `99.83%` win prob · `+181.0%` lift | Track 1 Bayesian winner verification via Flagsmith CLI v2 |
+| `sh .agents/skills/flagsmith-experiment-shipper/scripts/exp_compact.sh eval <ENV_KEY> 3` | `verdict=guardrail_tripped` · `checkout_error` `+250.2%` · `rollout_decision="control"` | Track 1/2 automatic guardrail override verification |
+| `node scripts/measure_tokens.mjs` | `1,658 -> 421` `o200k_base` CLI tokens (**`74.6%` reduction**) | Track 4 CLI context compaction proof |
+| `npm run skill:verify` | **`19/19` `PASS`** (`1_env_create` .. `17b_cleanup_env`, exit `0`) | Full sandboxed Flagsmith CLI v2 lifecycle test |
+| `npm run build && npm test` | All 5 workspaces compiled · **`13/13` tests PASS** (`6` + `3` + `2` + `2`, `0` failed) | Offline schema, HITL gate, evaluator & skill contract suite |
+| `npm run smoke:consumer` | 3 MIT `.tgz` packages installed cleanly · **`14` MCP stdio tools verified** | Track 3 external consumer installation smoke test |
+| `npm run sync-docs` | **`ALL DOCS MATCH JSON EVIDENCE (0 mismatches)`** | Guarantees zero numeric/doc drift |
 
 ## Built with and AI disclosure
 
@@ -614,9 +726,21 @@ npm run infra:down   # Stop containers (preserves data volume)
 npm run infra:reset  # Reset containers and wipe local database volume (clean-machine test)
 ```
 
+## Flagsmith Feedback & Upstream Lessons Learned
+
+**What worked smoothly:**
+- Flagsmith's Bayesian inference engine (`chance_to_win`, `ci_low`, `ci_high`) and `flagsmith_database` Postgres warehouse worked reliably across 10 full wipe-and-restore E2E runs (`docker.flagsmith.com/flagsmith/flagsmith:2.295.2`).
+- `@flagsmith/flagsmith` and `@flagsmith/nodejs` identity hashing and `$flag_exposure` deduplication worked cleanly once `eventsApiUrl` pointed at `http://localhost:8000/api/` and `flushEvents()` / `close()` completed before querying results.
+- Flagsmith CLI v2 (`--json --jq`) made zero-dependency shell projection (`exp_compact.sh`) clean and deterministic (`-74.6%` `o200k_base` tokens).
+
+**Three concrete upstream improvements we surfaced while building FlagShip:**
+1. **Expose experiment lifecycle mutations in the official Flagsmith MCP server:** In `v2.295.2/mcp/src/flagsmith_mcp/openapi.json`, `start`, `pause`, `complete`, `rollout`, `exposures/refresh`, `results/refresh`, and `warehouse-connections` are omitted; agents must currently drop back to custom wrappers (`@flagship/mcp`) or raw REST calls.
+2. **Surface minimum-sample metadata alongside sparse-baseline `inference: null`:** When control errors are `< 5`, upstream returns `inference[variant] = null` without an explicit reason or z-score warning, forcing downstream tools to run their own two-proportion z-test fallback (`z >= 1.96`) so regressions are not silently ignored.
+3. **Highlight `flag disable` vs `complete("control")` segment-override precedence prominently in v2.295.2 docs:** Because active experiment splits live in environment segment overrides, running `flag disable` or `pause` during a live test leaves treatment serving unless `complete` with `{"rollout_decision":"control"}` is called.
+
 ## Demo video storyboard
 
-Full word-for-word 2:30 script (`<= 75` spoken words/segment, rate-reconciled, with freeze procedure) is in [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) — **do not re-run `npm run test:e2e` or `npm run infra:reset` after final numbers are synced**:
+Watch the full `2:43` walkthrough on YouTube: **[`https://youtu.be/sTQ1p61NqiQ`](https://youtu.be/sTQ1p61NqiQ)** (word-for-word reference script in [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) and [`docs/VIDEO_KIT.md`](docs/VIDEO_KIT.md)):
 
 1. **0:00 – 0:25 (Guardrail Moment):** Show Experiment `#3` (`19.8% -> 29.4%` conversion rate, `+48.3%`; `7.4% -> 26.1%` error rate, `+250.2%` spike) tripping `guardrail_tripped` -> `control`.
 2. **0:25 – 0:55 (Live `@flagship/mcp` Run — PRE-RECORD):** Recorded on `2026-11-28` (removed when volume reset for the final clean run): drive `@flagship/mcp` from `MCP agent: Antigravity, model gemini-4-hydrogen` on `claude_mcp_checkout_cta`: `propose` -> `APPROVAL_REQUIRED` -> Human Approve -> start experiment.

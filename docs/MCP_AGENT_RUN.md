@@ -4,6 +4,14 @@ Recorded on `2026-11-28`; that experiment was removed when the volume was reset 
 
 This run kit documents the live `@flagship/mcp` -> Flagsmith `2.295.2` flow executed by **MCP agent: Antigravity, model gemini-4-hydrogen** (separate from Control Plane planner: `gemini-3-flash-preview via the Gemini API (live-tested)`), alongside standalone Cursor / stdio setup via [`.mcp.json`](../.mcp.json).
 
+<p align="center">
+  <img src="media/autopilot-hitl-flow.gif" alt="Autopilot Human Gate 403 Flow and Stale-Flag Cleanup Diff" width="820" />
+</p>
+
+<p align="center">
+  <img src="media/full-terminal-proof.png" alt="Verified Live Terminal Proof Including 14-Tool MCP Smoke and 19/19 Skill Verify" width="820" />
+</p>
+
 ---
 
 ## Pre-run checklist

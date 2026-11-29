@@ -15,7 +15,15 @@
 ## Links
 - **GitHub Repository:** `https://github.com/toufiqfarhan0/flagsmith-hack`
 - **Demo URL (Static Replay Pages):** `https://toufiqfarhan0.github.io/flagsmith-hack/`
-- Video URL: (add after upload)
+- **Demo Video URL (`2:43`, YouTube):** `https://youtu.be/sTQ1p61NqiQ`
+
+## Track 01 & Full Terminal Screenshots (for Upload)
+- Track 01 Experiment `#2` UI: [`docs/media/experiment-results.png`](media/experiment-results.png)
+- Live Full Terminal Proof (Docker + `exp_compact.sh eval` `#2`/`#3` + `421` tokens + `19/19` `skill:verify` + `13/13` unit + `14` MCP): [`docs/media/full-terminal-proof.png`](media/full-terminal-proof.png)
+- Exp `#3` Guardrail Rollback UI: [`docs/media/autopilot-guardrail-rollback.png`](media/autopilot-guardrail-rollback.png)
+
+## Track 04 Numeric Field
+- **Token count for your demo run:** `421` (`o200k_base` compact payload tokens via `exp_compact.sh`; `1,658` raw tokens -> `74.6%` reduction in [`docs/e2e-runs/skill-token-measure.json`](e2e-runs/skill-token-measure.json))
 
 ## Flagsmith Features Used
 - **Self-Hosted Flagsmith (`2.295.2`)** with `EXPERIMENTATION_ENABLED=true` and `USE_POSTGRES_FOR_ANALYTICS=true` (`flagsmith_database`) via `infra/docker-compose.yml`

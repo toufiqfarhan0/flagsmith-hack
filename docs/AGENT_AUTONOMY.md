@@ -25,6 +25,14 @@ Generated directly from auditing all **14 registered tools** in [`packages/flags
 
 > **Structural separation:** `@flagship/mcp` intentionally exposes **zero** tools to approve or reject a proposal (`approveProposal` and `rejectProposal` exist only in the human UI and `npm run approve` CLI).
 
+<p align="center">
+  <img src="media/autopilot-hitl-gate.png" alt="Autopilot Human Approval Queue Enforcing Gate #1 & #2 Before Flagsmith Mutations" width="840" />
+</p>
+
+<p align="center">
+  <img src="media/cli-rollback-proof.png" alt="Flagsmith 2.295.2 flag disable vs complete(control) Rollback Proof" width="840" />
+</p>
+
 ---
 
 ## Policy Boundaries
